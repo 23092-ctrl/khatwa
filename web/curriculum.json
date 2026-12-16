@@ -1,0 +1,15 @@
+{
+  "note": "Chapter titles of the 7AS mathematics programme, series C and D (IPN textbooks, 2024–2025 edition). Only the titles are used; the mapping from mistakes to chapters is ours. Series LM and LO are not mapped yet.",
+  "topics": {
+    "algebra": { "C": ["Généralités sur les fonctions"], "D": ["Étude de fonctions"] },
+    "exponents": { "C": ["Fonctions logarithme et exponentielle"], "D": ["Fonctions logarithme et exponentielle"] },
+    "derivatives": { "C": ["Généralités sur les fonctions"], "D": ["Limite, continuité et dérivation"] }
+  },
+  "labels": {
+    "distrib_first": "algebra", "sign_move": "algebra", "divide_one_term": "algebra",
+    "square_sum": "algebra", "sqrt_sum": "algebra", "frac_add": "algebra", "cancel_term": "algebra",
+    "arith_slip": "algebra", "other": "algebra",
+    "exponent": "exponents",
+    "chain_rule": "derivatives", "product_rule": "derivatives", "basic_deriv": "derivatives"
+  }
+}

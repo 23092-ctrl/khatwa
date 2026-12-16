@@ -1,5 +1,6 @@
-import { load, analyze } from "./engine.js";
+import { load, analyze, practice, names } from "./engine.js";
 import { T } from "./i18n.js";
+import * as progress from "./progress.js";
 
 const $ = (s) => document.querySelector(s);
 const linesEl = $("#lines");
@@ -16,6 +17,8 @@ const state = {
   hintLevel: 1,
   confirming: false,
   revealed: false,
+  exercise: null, // { task, line, label } when practising
+  curriculum: null,
 };
 
 function pickLang() {
@@ -66,6 +69,8 @@ function applyLang() {
   for (const input of linesEl.querySelectorAll(".entry")) input.placeholder = t().placeholder;
   fillExamples();
   updateOfflineBadge();
+  showExercise();
+  renderProgress();
   if (state.last) showResult(state.last);
 }
 
@@ -152,7 +157,7 @@ function showResult(r) {
   } else if (r.final_ok === false) {
     parts.push(s.finalWrong);
   } else {
-    parts.push(s.allGood);
+    parts.push(state.exercise && !r.lines.some((l) => l.verdict === "cant_check") ? s.exerciseDone : s.allGood);
     if (r.final_ok === true) parts.push(s.finalOk);
   }
   const minus = (v) => v.map((x) => x.replace(/-/g, "−"));
@@ -189,11 +194,19 @@ function hintCard(r) {
       : `<button class="ghost" id="show">${escapeHtml(s.showMe)}</button>` +
         (left > 0 ? ` <span class="note">${escapeHtml(s.triesLeft(left))}</span>` : "");
   }
+  let practiseRow = "";
+  if (!m.abstain && m.label !== "other") {
+    const topic = state.curriculum?.labels[m.label];
+    const ch = topic && state.curriculum.topics[topic];
+    const chapters = ch ? `<span class="note">${escapeHtml(s.chapters)}: C — ${escapeHtml(ch.C.join(", "))} · D — ${escapeHtml(ch.D.join(", "))}</span>` : "";
+    practiseRow = `<div class="buttons practise-row"><button class="primary small" id="practise" data-label="${m.label}">${escapeHtml(s.practise)}</button>${chapters}</div>`;
+  }
   return `<article class="hint">
     <h3>${escapeHtml(title)}</h3>${conf}
     <ol>${hints}</ol>
     <p class="note">${escapeHtml(s.fixIt(r.first_wrong + 1))}</p>
     <div class="buttons">${more}${reveal}</div>
+    ${practiseRow}
   </article>`;
 }
 
@@ -207,6 +220,7 @@ function wireHintCard(r) {
     else state.confirming = true;
     showResult(r);
   });
+  $("#practise")?.addEventListener("click", (e) => startExercise(e.target.dataset.label));
   $("#yes")?.addEventListener("click", () => {
     state.revealed = true;
     state.confirming = false;
@@ -237,9 +251,84 @@ async function runCheck() {
   state.confirming = false;
   state.last = r;
   showResult(r);
+  if (!r.crashed && state.lines.filter((x) => x.trim()).length >= 2) {
+    const m = r.mistake;
+    await progress.record({
+      t: Date.now(),
+      topic: topicOf(r),
+      clean: r.first_wrong === null && r.final_ok !== false && !r.lines.some((l) => l.verdict === "cant_check"),
+      label: m && !m.abstain ? m.label : null,
+      verified: !!m?.verified,
+      exercise: !!state.exercise,
+    });
+    renderProgress();
+  }
+}
+
+/** The curriculum topic of a checked solution: from its mistake, else from what it contains. */
+function topicOf(r) {
+  const m = r.mistake;
+  if (m && !m.abstain && state.curriculum?.labels[m.label]) return state.curriculum.labels[m.label];
+  if (r.lines.some((l) => l.kind === "deriv" || l.kind === "fundef")) return "derivatives";
+  if (state.lines.some((x) => /e\^|ln|\^\s*\(/.test(x))) return "exponents";
+  return "algebra";
+}
+
+function startExercise(label) {
+  const e = practice(label);
+  if (!e) return;
+  setLines([e.line, ""]);
+  state.exercise = e;
+  showExercise();
+  linesEl.querySelectorAll(".entry")[1]?.focus();
+}
+
+function showExercise() {
+  const box = $("#exercise");
+  if (!state.exercise) {
+    box.hidden = true;
+    return;
+  }
+  const s = t();
+  box.hidden = false;
+  box.innerHTML = `<span class="tag ok">${escapeHtml(s.exercise)}</span> ${escapeHtml(s.tasks[state.exercise.task])} <bdi dir="ltr" class="mono">${escapeHtml(pretty(state.exercise.line))}</bdi>`;
+}
+
+async function renderProgress() {
+  const s = t();
+  const body = $("#progress-body");
+  const sum = progress.summarize(await progress.all());
+  if (!sum.total) {
+    body.innerHTML = `<p class="note">${escapeHtml(s.progressEmpty)}</p>`;
+    return;
+  }
+  const pct = (x) => Math.round(x * 100);
+  const trend = sum.before !== null ? s.improving(pct(sum.recent), pct(sum.before)) : sum.recent !== null ? s.steady(pct(sum.recent)) : "";
+  const recurring = sum.recurring.slice(0, 4).map(([l, n]) =>
+    `<li><span>${escapeHtml(labelName(l))} × ${n}</span> <button class="ghost small" data-practise="${l}">${escapeHtml(s.practise)}</button></li>`).join("");
+  const topics = Object.entries(sum.topics).map(([k, v]) =>
+    `<li><span>${escapeHtml(s.topicNames[k] || k)}</span> <span class="tag ${v.mastered ? "ok" : ""}">${escapeHtml(v.mastered ? s.mastered : s.needsWork)}</span> <span class="note">${v.clean}/${v.tries}</span></li>`).join("");
+  body.innerHTML = `<p>${escapeHtml(s.progressChecks(sum.total, sum.clean))} ${escapeHtml(trend)}</p>
+    ${recurring ? `<h4>${escapeHtml(s.progressRecurring)}</h4><ul class="plist">${recurring}</ul>` : ""}
+    <h4>${escapeHtml(s.progressTopics)}</h4><ul class="plist">${topics}</ul>
+    <button class="ghost small" id="clear-history">${escapeHtml(s.clearHistory)}</button>`;
+  for (const b of body.querySelectorAll("[data-practise]")) b.addEventListener("click", () => startExercise(b.dataset.practise));
+  $("#clear-history").addEventListener("click", async () => {
+    await progress.clear();
+    renderProgress();
+  });
+}
+
+/** A misconception's name in the current language, as the engine gives it in hints. */
+const labelNames = {};
+function labelName(l) {
+  if (!labelNames[state.lang] && api_ready) labelNames[state.lang] = names(state.lang);
+  return labelNames[state.lang]?.[l] || l;
 }
 
 function setLines(lines) {
+  state.exercise = null;
+  showExercise();
   state.lines = lines.length ? [...lines] : [""];
   state.last = null;
   state.wrongKey = null;
@@ -298,6 +387,7 @@ async function main() {
   checkBtn.addEventListener("click", runCheck);
 
   state.examples = await fetch("examples.json").then((r) => r.json()).catch(() => []);
+  state.curriculum = await fetch("curriculum.json").then((r) => r.json()).catch(() => null);
   applyLang();
   if (state.examples[0]) {
     $("#examples").value = state.examples[0].id;
@@ -307,6 +397,7 @@ async function main() {
   }
   await load();
   api_ready = true;
+  renderProgress();
   checkBtn.disabled = false;
   if ("serviceWorker" in navigator) {
     try {

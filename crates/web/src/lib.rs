@@ -60,6 +60,37 @@ pub unsafe extern "C" fn kh_analyze(ptr: *const u8, len: usize, lang: u32) -> u6
     ((p as u64) << 32) | n as u64
 }
 
+/// # Safety
+/// `ptr..ptr+len` is the UTF-8 code of a misconception (e.g. `distrib_first`).
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kh_practice(ptr: *const u8, len: usize, seed: u32) -> u64 {
+    let code = String::from_utf8_lossy(unsafe { std::slice::from_raw_parts(ptr, len) }).into_owned();
+    let out = practice_json(&code, seed as u64).into_bytes().into_boxed_slice();
+    let n = out.len();
+    let p = Box::into_raw(out) as *mut u8;
+    ((p as u64) << 32) | n as u64
+}
+
+/// `{"task":"solve","line":"4(x+5)=8","label":"distrib_first"}`, or `null`.
+pub fn practice_json(code: &str, seed: u64) -> String {
+    let label = Label::from_code(code).unwrap_or(Label::Other);
+    match khatwa::practice::practice(label, seed) {
+        Some(e) => format!("{{\"task\":{},\"line\":{},\"label\":{}}}", esc(e.task), esc(&e.line), esc(e.label.code())),
+        None => "null".into(),
+    }
+}
+
+/// `{"distrib_first":"Distributing only to the first term", …}` in language `lang`.
+#[unsafe(no_mangle)]
+pub extern "C" fn kh_names(lang: u32) -> u64 {
+    let lang = lang_of(lang);
+    let body: Vec<String> = khatwa::labels::ALL.iter().map(|l| format!("{}:{}", esc(l.code()), esc(name(*l, lang)))).collect();
+    let out = format!("{{{}}}", body.join(",")).into_bytes().into_boxed_slice();
+    let n = out.len();
+    let p = Box::into_raw(out) as *mut u8;
+    ((p as u64) << 32) | n as u64
+}
+
 fn lang_of(code: u32) -> Lang {
     match code {
         1 => Lang::Fr,
@@ -175,5 +206,14 @@ mod unknown {
     fn web_json_abstains_without_replay_or_model() {
         let j = super::analyze_json("x^2=9\nx=9", 0);
         assert!(j.contains("\"abstain\":true") && j.contains("\"verified\":false"), "{j}");
+    }
+}
+
+#[cfg(test)]
+mod practice_api {
+    #[test]
+    fn web_practice_json() {
+        let j = super::practice_json("chain_rule", 3);
+        assert!(j.contains("\"task\":\"differentiate\"") && j.contains("\"line\":\"f(x)="), "{j}");
     }
 }

@@ -1,6 +1,6 @@
 // Caches the whole app on first visit, then serves it from the cache: KHATWA works offline.
-const CACHE = "khatwa-v2";
-const FILES = ["./", "index.html", "style.css", "app.js", "engine.js", "i18n.js", "examples.json",
+const CACHE = "khatwa-v3";
+const FILES = ["./", "index.html", "style.css", "app.js", "engine.js", "i18n.js", "examples.json", "curriculum.json", "progress.js",
   "khatwa.wasm", "model/khatwa.mbai", "manifest.webmanifest", "icon.svg"];
 
 self.addEventListener("install", (e) => {

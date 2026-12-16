@@ -277,3 +277,22 @@ button:focus-visible, select:focus-visible { outline: 3px solid var(--carried); 
 /* A later, independent mistake: marked, but quieter than the first one. */
 .row.invalid.later { background: transparent; }
 .row.invalid.later .mark { background: transparent; color: var(--pen); border: 2px solid var(--pen); }
+
+.exercise {
+  margin: 4px 16px 0 68px;
+  padding: 8px 12px;
+  border: 1px dashed var(--ok);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--ok) 6%, transparent);
+}
+[dir="rtl"] .exercise { margin: 4px 68px 0 16px; }
+.mono { font-family: var(--mono); }
+button.small { padding: 5px 12px; font-size: 0.88rem; }
+.practise-row { margin-top: 10px; border-top: 1px dashed var(--line); padding-top: 10px; }
+.progress { margin: 4px 0 8px; }
+.progress details { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 16px; }
+.progress summary { cursor: pointer; font-weight: 600; }
+.progress h4 { margin: 12px 0 6px; font-size: 0.95rem; }
+.plist { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.plist li { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+@media (max-width: 520px) { .exercise { margin: 4px 12px 0 52px; } }

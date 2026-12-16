@@ -26,6 +26,23 @@ async function instantiate() {
       e.kh_free(ptr, len);
       return JSON.parse(json);
     },
+    names(lang) {
+      const r = e.kh_names(lang);
+      const ptr = Number(r >> 32n);
+      const len = Number(r & 0xffffffffn);
+      const json = new TextDecoder().decode(new Uint8Array(e.memory.buffer, ptr, len).slice());
+      e.kh_free(ptr, len);
+      return JSON.parse(json);
+    },
+    practice(code, seed) {
+      const b = new TextEncoder().encode(code);
+      const r = e.kh_practice(put(b), b.length, seed >>> 0);
+      const ptr = Number(r >> 32n);
+      const len = Number(r & 0xffffffffn);
+      const json = new TextDecoder().decode(new Uint8Array(e.memory.buffer, ptr, len).slice());
+      e.kh_free(ptr, len);
+      return JSON.parse(json);
+    },
   };
 }
 
@@ -48,5 +65,23 @@ export async function analyze(lines, lang) {
   } catch (err) {
     await instantiate();
     return { crashed: true };
+  }
+}
+
+/** A fresh exercise for a misconception: { task, line, label } or null. */
+export function practice(code) {
+  try {
+    return api.practice(code, Math.floor(Math.random() * 2 ** 32));
+  } catch {
+    return null;
+  }
+}
+
+/** Misconception names in a language: { code: name }. */
+export function names(lang) {
+  try {
+    return api.names(LANG[lang] ?? 0);
+  } catch {
+    return {};
   }
 }

@@ -35,6 +35,7 @@
         </label>
         <button id="clear" class="ghost" data-t="clear"></button>
       </div>
+      <div id="exercise" class="exercise" hidden></div>
       <h2 id="exercise-title" class="sr-only">Solution</h2>
       <ol id="lines" class="lines"></ol>
       <div class="sheet-actions">
@@ -44,6 +45,13 @@
     </section>
 
     <section id="result" class="result" aria-live="polite" hidden></section>
+
+    <section class="progress">
+      <details id="progress-box">
+        <summary data-t="progressTitle"></summary>
+        <div id="progress-body"></div>
+      </details>
+    </section>
 
     <details class="how">
       <summary data-t="how"></summary>

@@ -8,3 +8,4 @@ pub mod mistake;
 pub mod hints;
 pub mod syntax;
 pub mod diagnose;
+pub mod practice;
