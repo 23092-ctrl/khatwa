@@ -29,6 +29,6 @@ for scene in sorted(d for d in os.listdir(rec) if os.path.isdir(os.path.join(rec
             os.symlink(os.path.join(src, name), os.path.join(seq, f"{k:06d}.jpg"))
             k += 1
     out = os.path.join(rec, f"{scene}.mp4")
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(FPS), "-i", os.path.join(seq, "%06d.jpg"),
+    subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-framerate", str(FPS), "-i", os.path.join(seq, "%06d.jpg"),
                     "-vf", "format=yuv420p", "-c:v", "libx264", "-crf", "18", out], check=True)
     print(f"{scene}: {k / FPS:.1f} s")

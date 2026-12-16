@@ -32,7 +32,7 @@ for i, scene in enumerate(PLAN, 1):
     vf += f",fps=30,format=yuv420p,fade=in:0:{int(FADE * 30)},fade=out:st={length - FADE:.2f}:d={FADE}"
     seg = f"{work}/seg{i:02d}.mp4"
     ms = int(LEAD * 1000)
-    subprocess.run(["ffmpeg", "-v", "error", "-y", *video, "-i", voice,
+    subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", *video, "-i", voice,
                     "-filter_complex", f"[0:v]{vf}[v];[1:a]adelay={ms}|{ms},apad,atrim=0:{length:.2f},aresample=48000[a]",
                     "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-crf", "18", "-preset", "medium",
                     "-c:a", "aac", "-b:a", "192k", "-ac", "1", "-t", f"{length:.2f}", seg], check=True)
@@ -41,6 +41,6 @@ for i, scene in enumerate(PLAN, 1):
 
 with open(f"{work}/list.txt", "w") as f:
     f.writelines(f"file '{p}'\n" for p in parts)
-subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", f"{work}/list.txt",
+subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", f"{work}/list.txt",
                 "-af", "loudnorm=I=-16:TP=-1.5", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", out], check=True)
 print(f"{out}: {dur(out):.1f} s")
