@@ -30,8 +30,9 @@ def label_token(l):
     return f"<{l}>"
 
 
-def prompt(before, after):
-    return before + ARROW + after
+def prompt(before, after, fix):
+    """`before ⟶ after | fix`: fix is the engine's correction of the student's line."""
+    return before + ARROW + after + " | " + fix
 
 
 def read(path):
@@ -41,26 +42,28 @@ def read(path):
 def dedupe(rows):
     """One sample per (before, after). A pair generated under two labels is ambiguous: dropped."""
     by = defaultdict(Counter)
+    fixes = {}
     for r in rows:
+        fixes[(r["before"], r["after"])] = r.get("fix", "")
         by[(r["before"], r["after"])][r["label"]] += 1
     out, ambiguous = [], 0
     for (b, a), c in by.items():
         if len(c) > 1:
             ambiguous += 1
             continue
-        out.append({"before": b, "after": a, "label": next(iter(c))})
+        out.append({"before": b, "after": a, "fix": fixes[(b, a)], "label": next(iter(c))})
     return out, ambiguous
 
 
 def build_tokenizer(rows, size):
-    tok = train_bpe([prompt(r["before"], r["after"]) for r in rows], size)
+    tok = train_bpe([prompt(r["before"], r["after"], r["fix"]) for r in rows], size)
     for l in LABELS:
         tok.vocab.append(label_token(l))
     return Tokenizer(tok.vocab, tok.merges)
 
 
 def encode(tok, r, ctx):
-    seq = [BOS] + tok.encode(prompt(r["before"], r["after"])) + [SEP]
+    seq = [BOS] + tok.encode(prompt(r["before"], r["after"], r["fix"])) + [SEP]
     if len(seq) + 2 > ctx:
         return None
     return seq, LABELS.index(r["label"])
@@ -186,7 +189,7 @@ if __name__ == "__main__":
     ap.add_argument("--steps", type=int, default=3000)
     ap.add_argument("--batch", type=int, default=128)
     ap.add_argument("--lr", type=float, default=1e-3)
-    ap.add_argument("--ctx", type=int, default=96)
+    ap.add_argument("--ctx", type=int, default=128)
     ap.add_argument("--d", type=int, default=192)
     ap.add_argument("--layers", type=int, default=4)
     ap.add_argument("--heads", type=int, default=4)

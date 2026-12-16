@@ -133,6 +133,16 @@ pub const TEMPLATES: &[Template] = &[
         let br = sum(&[(1, "x"), (b, "")]);
         t(format!("-({br})={c}"), format!("{}={c}", sum(&[(-1, "x"), (-b, "")])), format!("{}={c}", sum(&[(-1, "x"), (b, "")])))
     }),
+    tpl!("distrib_right", DistribFirst, |r| {
+        let (a, b, c) = (r.pos(2, 9), r.nz(), r.nz());
+        let br = sum(&[(1, "x"), (b, "")]);
+        t(format!("{c}={a}({br})"), format!("{c}={}", sum(&[(a, "x"), (a * b, "")])), format!("{c}={}", sum(&[(a, "x"), (b, "")])))
+    }),
+    tpl!("distrib_coef_x", DistribFirst, |r| {
+        let (a, b, c, d) = (r.pos(2, 9), r.pos(2, 9), r.nz(), r.nz());
+        let br = sum(&[(b, "x"), (c, "")]);
+        t(format!("{a}({br})={d}"), format!("{}={d}", sum(&[(a * b, "x"), (a * c, "")])), format!("{}={d}", sum(&[(a * b, "x"), (c, "")])))
+    }),
     tpl!("distrib_two_h", DistribFirst, |r| {
         let (a, b, c, d, e) = (r.nz(), r.nz(), r.nz(), r.nz(), r.nz());
         let (p, q) = (sum(&[(1, "x"), (b, "")]), sum(&[(1, "x"), (d, "")]));
@@ -155,6 +165,14 @@ pub const TEMPLATES: &[Template] = &[
           format!("{}={}", sum(&[(a - c, "x")]), d - b),
           format!("{}={}", sum(&[(wrong.0, "x")]), wrong.1))
     }),
+    tpl!("move_square", SignMove, |r| {
+        let (a, b, c) = (r.nz(), r.nz(), r.nz());
+        t(format!("{}={c}", sum(&[(a, "x^2"), (b, "")])), format!("{}={}", sum(&[(a, "x^2")]), c - b), format!("{}={}", sum(&[(a, "x^2")]), c + b))
+    }),
+    tpl!("move_const_minus_x", SignMove, |r| {
+        let (a, c) = (r.nz(), r.nz());
+        t(format!("{}={c}", sum(&[(a, ""), (-1, "x")])), format!("-x={}", c - a), format!("-x={}", c + a))
+    }),
     tpl!("move_const_left_h", SignMove, |r| {
         let (a, b, c) = (r.nz(), r.nz(), r.nz());
         t(format!("{}={c}", sum(&[(b, ""), (a, "x")])), format!("{}={}", sum(&[(a, "x")]), c - b), format!("{}={}", sum(&[(a, "x")]), c + b))
@@ -171,6 +189,10 @@ pub const TEMPLATES: &[Template] = &[
     tpl!("divide_quad", DivideOneTerm, |r| {
         let (a, b, c) = (r.pos(2, 9), r.nz(), r.nz());
         t(format!("{}={c}", sum(&[(a, "x^2"), (b, "x")])), format!("x^2+{}x={}", frac(b, a, true), frac(c, a, true)), format!("{}={}", sum(&[(1, "x^2"), (b, "x")]), frac(c, a, true)))
+    }),
+    tpl!("divide_minus", DivideOneTerm, |r| {
+        let (a, b, c) = (r.pos(2, 9), r.pos(1, 9), r.nz());
+        t(format!("{}={c}", sum(&[(a, "x"), (-a * b, "")])), format!("{}={}", sum(&[(1, "x"), (-b, "")]), frac(c, a, false)), format!("{}={}", sum(&[(1, "x"), (-a * b, "")]), frac(c, a, false)))
     }),
     tpl!("divide_x_right_h", DivideOneTerm, |r| {
         let (a, b, c) = (r.pos(2, 9), r.nz(), r.nz());
@@ -189,6 +211,10 @@ pub const TEMPLATES: &[Template] = &[
     tpl!("square_coef", SquareSum, |r| {
         let (a, b) = (r.pos(2, 6), r.nz());
         t(format!("({})^2", sum(&[(a, "x"), (b, "")])), format!("={}", sum(&[(a * a, "x^2"), (2 * a * b, "x"), (b * b, "")])), format!("={}", sum(&[(a * a, "x^2"), (b * b, "")])))
+    }),
+    tpl!("square_minus_expr", SquareSum, |r| {
+        let a = r.pos(1, 9);
+        t(format!("(x-{a})^2"), format!("={}", sum(&[(1, "x^2"), (-2 * a, "x"), (a * a, "")])), format!("={}", sum(&[(1, "x^2"), (-(a * a), "")])))
     }),
     tpl!("square_const_first_h", SquareSum, |r| {
         let a = r.pos(1, 9);
@@ -209,6 +235,11 @@ pub const TEMPLATES: &[Template] = &[
         let b = a + r.pos(1, 8);
         t(format!("sqrt(x+{})={b}", a * a), format!("x+{}={}", a * a, b * b), format!("sqrt(x)+{a}={b}"))
     }),
+    tpl!("sqrt_eq_numbers", SqrtSum, |r| {
+        let (a, b) = (r.pos(1, 9), r.pos(1, 9));
+        let n = a * a + b * b;
+        t(format!("x=sqrt({}+{})", a * a, b * b), format!("x=sqrt({n})"), format!("x={}", a + b))
+    }),
     tpl!("sqrt_coef_h", SqrtSum, |r| {
         let (a, b) = (r.pos(2, 9), r.pos(1, 9));
         t(format!("sqrt({}x^2+{})", a * a, b * b), format!("=sqrt({}+{}x^2)", b * b, a * a), format!("={a}x+{b}"))
@@ -225,6 +256,13 @@ pub const TEMPLATES: &[Template] = &[
     tpl!("frac_same_den", FracAdd, |r| {
         let (a, b) = (r.pos(1, 9), r.pos(1, 9));
         t(format!("{a}/x+{b}/x"), format!("={}/x", a + b), format!("={}/(2x)", a + b))
+    }),
+    tpl!("frac_x_over", FracAdd, |r| {
+        let (a, b) = (r.pos(2, 9), r.pos(2, 9));
+        if a == b {
+            return None;
+        }
+        t(format!("x/{a}+x/{b}"), format!("={}x/{}", a + b, a * b), format!("=2x/{}", a + b))
     }),
     tpl!("frac_binomial_h", FracAdd, |r| {
         let (a, b) = (r.pos(1, 9), r.pos(1, 9));
@@ -244,6 +282,10 @@ pub const TEMPLATES: &[Template] = &[
         let a = b * k;
         t(format!("x^{a}/x^{b}"), format!("=x^{}", a - b), format!("=x^{k}"))
     }),
+    tpl!("exp_times_x", Exponent, |r| {
+        let a = r.pos(2, 7);
+        t(format!("x^{a}*x"), format!("=x^{}", a + 1), format!("=x^{a}"))
+    }),
     tpl!("exp_e_h", Exponent, |r| {
         let (a, b) = (r.pos(2, 6), r.pos(2, 6));
         t(format!("e^({a}x)*e^({b}x)"), format!("=e^({}x)", a + b), format!("=e^({}x)", a * b))
@@ -260,6 +302,13 @@ pub const TEMPLATES: &[Template] = &[
     tpl!("cancel_square", CancelTerm, |r| {
         let a = r.pos(2, 9);
         t(format!("(x^2+{a})/x^2"), format!("=1+{a}/x^2"), format!("={a}"))
+    }),
+    tpl!("cancel_squares", CancelTerm, |r| {
+        let (a, b) = (r.pos(1, 9), r.pos(2, 9));
+        if a == b {
+            return None;
+        }
+        t(format!("(x^2+{a})/(x^2+{b})"), format!("=({a}+x^2)/({b}+x^2)"), format!("={}", frac(a, b, false)))
     }),
     tpl!("cancel_coef_h", CancelTerm, |r| {
         let (a, b, c) = (r.pos(2, 9), r.pos(1, 9), r.pos(1, 9));
@@ -287,6 +336,11 @@ pub const TEMPLATES: &[Template] = &[
         let a = r.pos(2, 9);
         t(format!("f(x)=sin({a}x)"), format!("f'(x)={a}cos({a}x)"), format!("f'(x)=cos({a}x)"))
     }),
+    tpl!("chain_exp_linear", ChainRule, |r| {
+        let (a, b) = (r.pos(2, 9), r.nz());
+        let u = sum(&[(a, "x"), (b, "")]);
+        t(format!("f(x)=e^({u})"), format!("f'(x)={a}e^({u})"), format!("f'(x)=e^({u})"))
+    }),
     tpl!("chain_sqrt_h", ChainRule, |r| {
         let (a, b) = (r.pos(2, 9), r.pos(1, 9));
         let u = sum(&[(a, "x"), (b, "")]);
@@ -307,6 +361,10 @@ pub const TEMPLATES: &[Template] = &[
         let (u, v) = (sum(&[(a, "x"), (b, "")]), sum(&[(c, "x"), (d, "")]));
         t(format!("f(x)=({u})({v})"), format!("f'(x)={a}({v})+{c}({u})"), format!("f'(x)={}", a * c))
     }),
+    tpl!("product_x_exp_neg", ProductRule, |r| {
+        let a = r.pos(2, 9);
+        t(format!("f(x)=xe^({a}x)"), format!("f'(x)=e^({a}x)+{a}xe^({a}x)"), format!("f'(x)={a}e^({a}x)"))
+    }),
     tpl!("product_x2exp_h", ProductRule, |r| {
         let a = r.pos(1, 9);
         t(format!("f(x)={}x^2e^x", co(a)), format!("f'(x)={}xe^x+{}x^2e^x", 2 * a, co(a)), format!("f'(x)={}xe^x", 2 * a))
@@ -325,6 +383,10 @@ pub const TEMPLATES: &[Template] = &[
         let a = r.nz();
         t(format!("f(x)={a}/x"), format!("f'(x)={}/x^2", -a), format!("f'(x)={a}/x^2"))
     }),
+    tpl!("deriv_cubic", BasicDeriv, |r| {
+        let (a, b) = (r.nz(), r.nz());
+        t(format!("f(x)={}", sum(&[(a, "x^3"), (b, "x")])), format!("f'(x)={}", sum(&[(3 * a, "x^2"), (b, "")])), format!("f'(x)={}", sum(&[(3 * a, "x^3"), (b, "")])))
+    }),
     tpl!("deriv_sqrt_h", BasicDeriv, |r| {
         let a = r.pos(2, 9);
         t(format!("f(x)={a}sqrt(x)"), format!("f'(x)={a}/(2sqrt(x))"), format!("f'(x)={a}/sqrt(x)"))
@@ -335,6 +397,8 @@ pub const TEMPLATES: &[Template] = &[
 pub struct Sample {
     pub before: String,
     pub after: String,
+    /// The engine's correction of `after`: what the model compares the student's line with.
+    pub fix: String,
     pub label: Label,
     pub template: &'static str,
 }
@@ -467,7 +531,8 @@ pub fn generate(seed: u64, n: usize, heldout: bool) -> Vec<Sample> {
             Label::Other => if heldout { "unnamed_h" } else { "unnamed" },
             _ => tpl.name,
         };
-        out.push(Sample { before: b, after: w, label, template });
+        let fix = normalize(&analyze(&[&b, &w]).correction.unwrap_or_default());
+        out.push(Sample { before: b, after: w, fix, label, template });
         k += 1;
     }
     out
@@ -477,9 +542,10 @@ pub fn generate(seed: u64, n: usize, heldout: bool) -> Vec<Sample> {
 pub fn to_json(s: &Sample) -> String {
     let esc = |t: &str| t.replace('\\', "\\\\").replace('"', "\\\"");
     format!(
-        "{{\"before\":\"{}\",\"after\":\"{}\",\"label\":\"{}\",\"template\":\"{}\"}}",
+        "{{\"before\":\"{}\",\"after\":\"{}\",\"fix\":\"{}\",\"label\":\"{}\",\"template\":\"{}\"}}",
         esc(&s.before),
         esc(&s.after),
+        esc(&s.fix),
         s.label.code(),
         s.template
     )

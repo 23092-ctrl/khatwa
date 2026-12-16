@@ -1,6 +1,7 @@
 //! Names the misconception behind a step the engine has already proved wrong.
 //! The model never decides whether a step is right: it only explains a wrong one.
 
+use crate::analyze::analyze;
 use crate::labels::{ALL, Label};
 use crate::line::normalize;
 use tutor::{BOS, Model, SEP, State};
@@ -8,9 +9,11 @@ use tutor::{BOS, Model, SEP, State};
 /// Below this confidence KHATWA says it is not sure what the mistake is (value from docs/eval.md).
 pub const ABSTAIN: f32 = 0.5;
 
-/// The same prompt the model was trained on: `before ⟶ after`, both normalized.
+/// The same prompt the model was trained on: `before ⟶ after | fix`, where `fix` is the
+/// engine's correction of `after`. The misconception is in the difference between the two.
 pub fn prompt(before: &str, after: &str) -> String {
-    format!("{} ⟶ {}", normalize(before), normalize(after))
+    let fix = analyze(&[before, after]).correction.unwrap_or_default();
+    format!("{} ⟶ {} | {}", normalize(before), normalize(after), normalize(&fix))
 }
 
 /// The most likely misconception and its probability among the 13 labels.
@@ -50,7 +53,7 @@ mod tests {
 
     #[test]
     fn mistake_prompt_is_normalized() {
-        assert_eq!(prompt("3(x − 2) = 10", "3x − 2 = 10"), "3(x-2)=10 ⟶ 3x-2=10");
+        assert_eq!(prompt("3(x − 2) = 10", "3x − 2 = 10"), "3(x-2)=10 ⟶ 3x-2=10 | 3x-6=10");
     }
 
     #[test]
