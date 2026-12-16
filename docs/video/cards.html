@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KHATWA video cards</title>
+<style>
+  :root { --paper:#fbf8f1; --grid:#e9e3d6; --ink:#1f2a44; --muted:#646b7a; --pen:#c8372d; --ok:#2c7a4b; --warn:#a8670f; --line:#d9d2c3; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, "Noto Sans", "Noto Sans Arabic", sans-serif; color: var(--ink); }
+  .card {
+    width: 1920px; height: 1080px; position: relative; overflow: hidden;
+    background-color: var(--paper);
+    background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 40px 40px;
+    display: flex; flex-direction: column; justify-content: center; padding: 0 160px;
+  }
+  .card::before { content: ""; position: absolute; top: 0; bottom: 0; left: 120px; width: 3px; background: #e8b4ae; }
+  h1 { font-size: 150px; margin: 0; letter-spacing: 0.06em; }
+  h1 .ar { color: var(--muted); font-weight: 500; letter-spacing: 0; margin-left: 30px; font-size: 120px; }
+  h2 { font-size: 72px; margin: 0 0 40px; }
+  p.big { font-size: 52px; margin: 20px 0 0; color: var(--muted); }
+  .logo { width: 150px; height: 150px; margin-bottom: 30px; }
+  .cols { display: flex; gap: 70px; }
+  .col { flex: 1; background: #fff; border: 2px solid var(--line); border-radius: 22px; padding: 40px 46px; font-size: 40px; }
+  .col h3 { margin: 0 0 24px; font-size: 44px; }
+  .mono { font-family: ui-monospace, "JetBrains Mono", Menlo, monospace; }
+  .x { color: var(--pen); font-weight: 700; }
+  .ok { color: var(--ok); font-weight: 700; }
+  .layers { display: flex; flex-direction: column; gap: 28px; }
+  .layer { display: flex; align-items: center; gap: 36px; background: #fff; border: 2px solid var(--line); border-left: 14px solid var(--ink); border-radius: 18px; padding: 26px 40px; font-size: 38px; }
+  .layer b { font-size: 44px; display: block; }
+  .layer .n { font-size: 64px; font-weight: 800; color: var(--muted); width: 60px; }
+  .layer.v { border-left-color: var(--ok); }
+  .layer.m { border-left-color: var(--warn); }
+  table { border-collapse: collapse; font-size: 44px; background: #fff; border-radius: 20px; overflow: hidden; border: 2px solid var(--line); }
+  th, td { padding: 24px 40px; text-align: left; border-bottom: 2px solid var(--line); }
+  th { font-size: 34px; color: var(--muted); font-weight: 600; }
+  td.num { font-weight: 800; font-size: 56px; }
+  .note { font-size: 34px; color: var(--muted); margin-top: 30px; }
+  .url { font-size: 60px; font-weight: 700; margin-top: 50px; }
+</style>
+</head>
+<body>
+
+<section class="card" id="c01">
+  <svg class="logo" viewBox="0 0 64 64"><path d="M14 40 L26 40 L26 30 L38 30 L38 20 L50 20" fill="none" stroke="#1f2a44" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="50" cy="20" r="5" fill="#c8372d"/></svg>
+  <h1>KHATWA<span class="ar" lang="ar">خطوة</span></h1>
+  <p class="big">AI that checks the reasoning, not just the answer.</p>
+</section>
+
+<section class="card" id="c02">
+  <h2>Where did my reasoning break?</h2>
+  <div class="cols">
+    <div class="col">
+      <h3>Most apps</h3>
+      <div class="mono">3(x − 2) = 10<br>3x − 2 = 10<br>3x = 12<br>x = 4</div>
+      <p><span class="x">✗ Wrong.</span><br>…or the full solution.</p>
+    </div>
+    <div class="col">
+      <h3>KHATWA</h3>
+      <div class="mono">3(x − 2) = 10<br><span class="x">3x − 2 = 10 ✗</span><br>3x = 12 ↳<br>x = 4 ↳</div>
+      <p>Line 2 is your first mistake.<br><span class="ok">A hint, not the answer.</span></p>
+    </div>
+  </div>
+</section>
+
+<section class="card" id="c09">
+  <h2>How it works</h2>
+  <div class="layers">
+    <div class="layer"><span class="n">1</span><div><b>Exact math engine</b>Decides right or wrong: same equation, same expression, correct derivative.</div></div>
+    <div class="layer v"><span class="n">2</span><div><b>Verified diagnosis</b>12 known mistakes replayed on the line before; the engine checks that the replay gives your line.</div></div>
+    <div class="layer m"><span class="n">3</span><div><b>Our own model, second opinion</b>1.8M-parameter transformer, trained on 176,000 engine-checked mistakes. Speaks only when ≥ 95% sure, labelled "Likely".</div></div>
+  </div>
+  <p class="note">Rust → WebAssembly · runs offline in the browser · English, French, Arabic</p>
+</section>
+
+<section class="card" id="c10">
+  <h2>Measured</h2>
+  <table>
+    <tr><th>Blind set: 40 mistakes, written before measuring</th><th>Result</th></tr>
+    <tr><td>Mistakes named</td><td class="num">92%</td></tr>
+    <tr><td>Named correctly</td><td class="num ok">100%</td></tr>
+    <tr><td>Our model alone (top answer)</td><td class="num">68%</td></tr>
+  </table>
+  <p class="note">Small test set written by us, not by students. Details and all numbers: docs/eval.md in the repository.</p>
+</section>
+
+<section class="card" id="c11">
+  <svg class="logo" viewBox="0 0 64 64"><path d="M14 40 L26 40 L26 30 L38 30 L38 20 L50 20" fill="none" stroke="#1f2a44" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="50" cy="20" r="5" fill="#c8372d"/></svg>
+  <h1>KHATWA</h1>
+  <p class="big">Find your first mistake, and fix it yourself.</p>
+  <p class="url">23092-ctrl.github.io/khatwa</p>
+  <p class="note">Open source (MIT) · github.com/23092-ctrl/khatwa · Narration: Piper TTS, public-domain LJ Speech voice</p>
+</section>
+
+</body>
+</html>
