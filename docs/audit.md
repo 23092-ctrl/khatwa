@@ -1,4 +1,4 @@
-# KHATWA: technical audit (Dec 17, 2026)
+# KHATWA: technical audit (Dec 16, 2026)
 
 What is verified, with the command or file that shows it, and what is not.
 
