@@ -1,0 +1,46 @@
+# Keywords that pick the command (French, Arabic, English), matched in lower case.
+# One line per command: command | keyword, keyword, …
+# A longer keyword weighs more. When the keywords clearly name a command, the model only
+# completes the arguments after it. Teachers can add words here without retraining.
+
+matrix inv | inverse de la matrice, inverse de a, matrice inverse, inversible, inverse of the matrix, invertible, مقلوب المصفوفة, مقلوبها, قابلة للقلب, inverse de [, inverse of [
+matrix det | déterminant, determinant, det(, det [, محدد
+matrix eigen | valeurs propres, vecteurs propres, eigenvalue, eigenvector, القيم الذاتية, الأشعة الذاتية
+matrix pow | to the power n, a to the power, puissance n, a^n, a puissance, to the power n for a, compute a^, a أس, احسب a^
+confidence | intervalle de confiance, niveau de confiance, confidence interval, estimation, مجال ثقة, مجال الثقة
+fluct | intervalle de fluctuation, fluctuation, rejeter l'hypothèse, conforme, reject the hypothesis, مجال التذبذب, نرفض الفرضية
+bayes | probabilités totales, sachant, bayes, given a, given not, p_a(b), p_ā(b), p(b|a), علما أن, الاحتمالات الكلية
+binom | loi binomiale, binomial, b(n, ~ b(, succès, success, القانون الثنائي, نجاح, نجاحات
+comb | combinaison, combinations, choisir, choose, calculer c(, compute c(, احسب c(, de combien de manières, how many ways, sous-ensembles, توفيق, التوفيقات, اختيار, بكم طريقة
+gcd | pgcd, gcd, plus grand commun diviseur, greatest common divisor, euclide, euclid, القاسم المشترك الأكبر
+bezout | bézout, bezout, bezout identity, u et v tels que, u and v, (u ; v), بيزو, u و v
+dioph | diophantienne, diophantine, dans z², in z², ℤ², z×z, ℤ×ℤ, couples d'entiers, integer pairs, in integers, solve in ℤ, الثنائيات, ℤ²
+powmod | modulo, mod , reste de la division de, remainder of, باقي قسمة, باقي, بترديد, puissance, to the power
+congr | ≡, congruence, الموافقة
+factor | facteurs premiers, premier ?, est-il premier, décomposition en produit, nombre de diviseurs, prime factorization, product of primes, is it prime, prime?, عوامل أولية, عدد أولي
+similarity | similitude directe, rotation qui envoie, direct similarity, تشابه مباشر
+antisimilarity | antidéplacement, similitude indirecte, indirect isometry, انتقال عكسي, تشابه غير مباشر
+transform | nature de la transformation, z' =, z ↦, nature of the transformation, طبيعة التحويل
+affine | x' =, application affine, التطبيق المعرف
+param | courbe paramétrée, x(t), paramétrique, parametric, المنحنى الوسيطي
+conic | conique, ellipse, hyperbole, parabole, nature de la courbe, conic, nature of the curve, مخروطي, طبيعة المنحنى
+plane | للمستوي, المستوي المار, معادلة ديكارتية للمستوي, équation du plan, plan passant, plan contenant, plane through, المستوي
+vectors | produit scalaire, produit vectoriel, dot and cross, u·v, الجداء السلمي, الجداء الشعاعي
+line | équation de la droite, droite passant, droite par, line through, المستقيم المار
+bary | barycentre, barycenter, مرجح
+system | ℝ², r², ℝ2, système, system, الجملة
+ode | équation différentielle, équa diff, differential equation, y'', y' =, y' +, المعادلة التفاضلية
+recur | u₀ =, uₙ₊₁, récurrente, recursive, تراجعية
+sum | somme, sum of, σ, مجموع
+sequence | la suite uₙ, suite uₙ, sequence uₙ, المتتالية uₙ, uₙ =
+area | aire, area, مساحة, المساحة
+mean | valeur moyenne, moyenne de, mean value, average value, القيمة المتوسطة
+integral | i = ∫, ∫ (, intégrale de, ∫_, ∫ de, l'intégrale, definite integral, integral of, compute the integral, التكامل من, التكامل
+primitive | dont la dérivée est, whose derivative is, مشتقتها, primitive, antiderivative, intégrer, integrate, دالة أصلية, الدوال الأصلية, كامل
+tangent | équation de la tangente, equation of the tangent, معادلة المماس, tangente, tangent, المماس
+limit | limite, lim , limit, tend vers, tends to, نهاية, يؤول
+study | étude, étudier la fonction, variations, tableau de variation, study the function, variation table, ادرس الدالة, جدول التغيرات, دراسة, تغيرات, sens de variation, increasing, decreasing, extrema, اتجاه تغير, القيم الحدية
+derive | dérivée, dériver, dérive, derivative, differentiate, d/dx, مشتقة, اشتق, المشتقة
+solvec | dans ℂ, dans c, complexes, in ℂ, complex roots, complex solutions, في ℂ, المركبة
+complex | module et argument, forme trigonométrique, forme exponentielle, forme algébrique, modulus, argument, trigonometric form, exponential form, الشكل المثلثي, الشكل الأسي, الطويلة والعمدة, طويلة وعمدة
+solve | résoudre, résous, solutions de, solve, inéquation, équation, حل, المعادلة, المتراجحة

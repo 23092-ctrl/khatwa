@@ -1,0 +1,322 @@
+# MajorBacAI step sentences, English. `{0}`, `{1}`… are math expressions.
+# One sentence per line: key = text
+
+q.derive = Find the derivative of f(x) = {0}.
+q.solve_r = Solve in ℝ the equation {0} = {1}.
+q.solve_c = Solve in ℂ the equation {0} = {1}.
+
+d.sum = f(x) = {0} is a sum: we differentiate each term.
+d.sum_in = {0} is a sum: we differentiate each term.
+d.power = ({0})' = {1} (power rule: (xⁿ)' = n·xⁿ⁻¹).
+d.const = ({0})' = {1}·({2})' = {3} (a constant factor stays).
+d.basic = ({0})' = {1}.
+d.product = {0} is a product u·v with u = {1} and v = {2}. Since u' = {3} and v' = {4}, (uv)' = u'v + uv' = {5}.
+d.quotient = {0} is a quotient u/v with u = {1} and v = {2}. Since u' = {3} and v' = {4}, (u/v)' = (u'v - uv')/v² = {5}.
+d.chain_pow = {0} has the form uⁿ with u = {1}, so (uⁿ)' = n·uⁿ⁻¹·u'. Here u' = {2}, which gives {3}.
+d.chain_sqrt = {0} has the form √u with u = {1}, so (√u)' = u'/(2√u). Here u' = {2}, which gives {3}.
+d.chain_exp = {0} has the form eᵘ with u = {1}, so (eᵘ)' = u'·eᵘ. Here u' = {2}, which gives {3}.
+d.chain_ln = {0} has the form ln(u) with u = {1}, so (ln u)' = u'/u. Here u' = {2}, which gives {3}.
+d.chain_sin = {0} has the form sin(u) with u = {1}, so (sin u)' = u'·cos(u). Here u' = {2}, which gives {3}.
+d.chain_cos = {0} has the form cos(u) with u = {1}, so (cos u)' = -u'·sin(u). Here u' = {2}, which gives {3}.
+d.chain_tan = {0} has the form tan(u) with u = {1}, so (tan u)' = u'·(1 + tan²(u)). Here u' = {2}, which gives {3}.
+d.chain_abs = {0} has the form |u| with u = {1}, so |u|' = u'·u/|u| where u ≠ 0. Here u' = {2}, which gives {3}.
+d.result = f'(x) = {0}
+
+s.standard = We move everything to one side: {0} = 0.
+s.identity = The equation reduces to 0 = 0: every number is a solution.
+s.impossible = The equation reduces to {0} = 0, which is impossible: no solution.
+s.linear = This is a first-degree equation: {0}·x = {1}, so x = {2}.
+s.quad = This is a second-degree equation ax² + bx + c = 0 with a = {0}, b = {1}, c = {2}.
+s.delta = Discriminant: Δ = b² - 4ac = {0}.
+s.delta_pos = Δ > 0, so there are two real solutions: x₁ = (-b - √Δ)/(2a) = {0} and x₂ = (-b + √Δ)/(2a) = {1}.
+s.delta_zero = Δ = 0, so there is one double solution: x₀ = -b/(2a) = {0}.
+s.delta_neg_r = Δ < 0, so there is no real solution.
+s.delta_neg_c = Δ < 0, so there are two conjugate complex solutions: z₁ = (-b - i√(-Δ))/(2a) = {0} and z₂ = (-b + i√(-Δ))/(2a) = {1}.
+s.root = {0} is an obvious root: P({0}) = 0.
+s.factor = So we can factor: P(x) = ({0})({1}). We now solve {1} = 0.
+s.set = S = {{0}}
+s.set_empty = S = ∅
+s.set_all = S = ℝ
+
+q.limit = Find the limit of f(x) = {0} as x → {1}.
+l.direct = f is defined and continuous at this point, so the limit is its value: {0}.
+l.sides = At {0}, the left limit ({1}) and the right limit ({2}) differ: no limit.
+l.part = lim {0} = {2} as x → {1}.
+l.fi = This is an indeterminate form {0}.
+l.t_highest = At infinity a rational function behaves like the quotient of its terms of highest degree: {0} / {1} = {2}.
+l.t_highest_poly = At infinity a polynomial behaves like its term of highest degree: {0}.
+l.t_growth = We conclude with comparative growth: eˣ beats every power of x, and every power of x beats ln x.
+l.t_conjugate = We multiply by the conjugate expression to remove the square root.
+l.t_factor = We factor numerator and denominator by {0} and simplify: f(x) = {1} for x near the point.
+l.t_usual = We use a standard limit (sin u/u → 1, (eᵘ - 1)/u → 1, ln(1 + u)/u → 1 as u → 0).
+l.by_sum = By sum of limits.
+l.by_product = By product or quotient of limits.
+l.compose = By composition of limits.
+l.result = lim f(x) = {2} as x → {1}.
+s.biquad = This is a biquadratic equation: with X = x², it becomes {0}X² + {1}X + {2} = 0.
+s.biquad_back = Back to x with x² = X: x = {0}.
+s.numeric = There is no exact method here: the solutions are approximated numerically: {0}.
+
+fmt.arg = {0}
+q.study = Study the function f(x) = {0}.
+st.domain = Domain: f is defined on D = {0}.
+st.asym_v = The line x = {0} is a vertical asymptote.
+st.asym_h = The line y = {0} is a horizontal asymptote at {1}.
+st.asym_o = The line y = {0} is an oblique asymptote at {1}.
+st.deriv = f is differentiable on D and f'(x) = {0}.
+st.zeros = f'(x) = 0 for x = {0}.
+st.no_zero = f'(x) does not vanish on D.
+st.up = f is increasing on {0}.
+st.down = f is decreasing on {0}.
+st.max = f has a local maximum at x = {0}: f({0}) = {1}.
+st.min = f has a local minimum at x = {0}: f({0}) = {1}.
+s.numeric_none = {0} has no real root (its variations show it never reaches 0).
+q.ineq = Solve in ℝ the inequality {0} {1} {2}.
+s.domain = Everything is defined for x in {0}.
+s.ineq_sign = We study the sign of {0}.
+s.product_zero = A product is zero when one of its factors is zero: {0} = 0.
+s.exp_pos = {0} > 0 for every x: this factor never vanishes.
+s.ln_zero = ln(u) = 0 ⇔ u = 1, so {0} = 1.
+s.fraction = We write it as one fraction, {0}: it is zero when its numerator {1} is zero (and its denominator is not).
+s.iso = We isolate: {0} = {1}.
+s.sub_exp = We set X = {0} (X > 0): the equation becomes a polynomial equation in X: {1} = 0.
+s.sub_back_exp = X = {0}, and we keep the positive values of X = {1}.
+s.sub_ln = We set X = ln(x): the equation becomes {0} = 0 (with x replaced by X).
+s.sub_back_ln = X = {0}, then x = e^X.
+s.numeric_scan = No exact method applies to {0} = 0: the solutions are approximated numerically: {1}.
+s.linear1 = This is a first-degree equation: x = {0}.
+s.quotient_zero = A quotient is zero when its numerator is zero: {0} = 0 ⇔ {1} = 0.
+
+q.primitive = Find an antiderivative of f(x) = {0}.
+q.integral = Compute the integral of {0} from {1} to {2}.
+i.linear = {0} is a sum: we integrate term by term (linearity).
+i.table = From the table of antiderivatives: an antiderivative of {0} is {1}.
+i.affine = {0} has the form g(ax + b) with ax + b = {1} and a = {2}: an antiderivative is G(ax + b)/a = {3}.
+i.u_form = {0} has the form u'·h(u) with u = {1} and u' = {2}: an antiderivative is H(u) = {3}.
+i.parts = Integration by parts for {0}: u = {1}, v' = {2}, so u' = {3}, v = {4}, and ∫u·v' = u·v - ∫u'·v = {5}.
+i.rational = We decompose {0} = {1}, so an antiderivative is {2}.
+i.result = F(x) = {0} + C
+i.def = With F(x) = {0}: the integral equals F({2}) - F({1}) = {3}.
+i.value = ∫ {0} dx from {1} to {2} = {3}
+
+q.complex = Write z = {0} in algebraic, trigonometric and exponential form.
+q.transform = Find the nature of the transformation z ↦ {0}.
+c.alg = z = {0} = {1}: Re(z) = {2} and Im(z) = {3}.
+c.mod = |z| = √(Re(z)² + Im(z)²) = {0}.
+c.arg = cos θ = Re(z)/|z| = {0} and sin θ = Im(z)/|z| = {1}, so arg(z) = {2} (mod 2π).
+c.forms = z = {0}(cos({1}) + i·sin({1})) = {2}·e^({3}).
+c.answer = z = {0}, |z| = {1}, arg(z) = {2}
+c.sqrt = A square root δ of {0} solves x² - y² = Re, 2xy = Im, x² + y² = |Δ|: δ = {1}.
+c.quad_roots = z₁ = (-b - δ)/(2a) = {0} and z₂ = (-b + δ)/(2a) = {1}.
+c.nth = The solutions of z^{0} = {1} are z_k = {2}·e^(i({3} + 2kπ)/{0}), k = 0…{0}-1: {4}.
+c.translation = a = 1: it is the translation by the vector of affix {0}.
+c.homothety = a is real (≠ 1): it is the homothety of centre Ω({0}) and ratio {1}.
+c.rotation = |a| = 1: it is the rotation of centre Ω({0}) and angle {1}.
+c.similarity = It is the direct similarity of centre Ω({0}), ratio {1} and angle {2}.
+
+q.gcd = Find gcd({0}, {1}) with Euclid's algorithm.
+q.bezout = Find integers u, v with {0}u + {1}v = gcd({0}, {1}).
+q.dioph = Solve in ℤ² the equation {0}x + {1}y = {2}.
+q.powmod = Find the remainder of {0}^{1} divided by {2}.
+q.congr = Solve {0}x ≡ {1} [{2}].
+q.factor = Factor {0} into primes.
+q.comb = Count the ways to choose {1} elements among {0}.
+q.binom = X follows the binomial law B({0}, {1}): find P(X = {2}).
+q.law = Find the expectation and the variance of X.
+q.regress = Find the least-squares line of y in x.
+q.system = Solve the linear system.
+ar.div = {0} = {1} × {2} + {3}
+ar.gcd = The last non-zero remainder is gcd({0}, {1}) = {2}.
+ar.bezout = Going back up the divisions: {0} × ({1}) + {2} × ({3}) = {4} (Bézout).
+ar.dio_none = gcd = {0} does not divide {1}: no integer solution.
+ar.dio_part = A particular solution: x₀ = {0}, y₀ = {1} ({2}x₀ + {3}y₀ = {4}).
+ar.dio_gen = Subtracting and using Gauss's theorem: x = {0} + {1}k, y = {2} - {3}k, k ∈ ℤ.
+ar.period = Powers modulo {2}: {0}. The cycle has length {1}.
+ar.reduce = {0} = {1} × {2} + {3}.
+ar.powmod = So {0}^{1} ≡ {2} [{3}].
+ar.congr_none = gcd = {0} does not divide {1}: no solution.
+ar.congr_inv = An inverse of {0} modulo {1} (reduced to modulo {3}) is {2}: we multiply both sides by it.
+ar.congr = x ≡ {0} [{1}].
+ar.factor = {0} = {1}; it has {2} positive divisors.
+ar.prime = {0} is prime.
+pr.comb = Combinations (order does not matter): C({0}, {1}) = {2}.
+pr.arr = Arrangements (order matters, no repetition): A({0}, {1}) = {2}.
+pr.lists = Lists with repetition: {0}^{1} = {2}.
+pr.binom = P(X = {2}) = C({0}, {2})·p^{2}·(1 - p)^({0} - {2}) with p = {1}: C = {3}, so P(X = {2}) = {4}.
+pr.binom_le = P(X ≤ {0}) = {1} and P(X ≥ {0}) = {2}.
+pr.binom_ev = E(X) = np = {0} and V(X) = np(1 - p) = {1}.
+pr.not_law = The probabilities add up to {0}, not 1: this is not a probability law.
+pr.expect = E(X) = Σ xᵢ·pᵢ = {0}.
+pr.var = E(X²) = {0}, so V(X) = E(X²) - E(X)² = {1}.
+st2.means = Means: x̄ = {0}, ȳ = {1}.
+st2.var = V(x) = {0}, V(y) = {1}, cov(x, y) = {2}.
+st2.line = Least-squares line: a = cov(x, y)/V(x) = {0}, b = ȳ - a·x̄ = {1}.
+st2.r = Correlation coefficient r = cov(x, y)/(σx·σy) = {0}.
+sy.elim = L{0} ← L{0} - ({1})·L{2}: {3}
+sy.singular = The determinant is 0: the system does not have exactly one solution.
+sy.no_unique = No unique solution (none, or infinitely many).
+
+q.tangent = Find the tangent line to the curve of f(x) = {0} at x = {1}.
+tg.values = At x = {0}: f({0}) = {1} and f'({0}) = {2}.
+tg.line = The tangent is y = f'(a)(x - a) + f(a), that is y = {0}.
+q.sequence = Study the sequence uₙ = {0}.
+q.recur = Study the sequence u₀ = {1}, uₙ₊₁ = {0}.
+sq.terms = First terms: {0}.
+sq.diff = uₙ₊₁ - uₙ = {0}.
+sq.up = It is positive for every n: the sequence is increasing.
+sq.down = It is negative for every n: the sequence is decreasing.
+sq.const = It is zero: the sequence is constant.
+sq.not_mono = Its sign changes: the sequence is not monotonic.
+sq.limit = lim uₙ = {0} as n → +∞.
+sq.arith = uₙ₊₁ = uₙ + {0}: arithmetic sequence of common difference r = {0}.
+sq.geom = uₙ₊₁ = {0}·uₙ: geometric sequence of common ratio q = {0}.
+sq.explicit = uₙ = {0}.
+sq.fixed = The fixed point: l = a·l + b gives l = {0}.
+sq.aux = Let vₙ = uₙ - {0}: vₙ₊₁ = {1}·vₙ, so (vₙ) is geometric of ratio {1} and first term v₀ = {2}.
+sq.lim_l = Since |{0}| < 1, ({0})ⁿ → 0 and lim uₙ = {1}.
+sq.lim_0 = |q| = |{0}| < 1, so the sequence converges to 0.
+sq.lim_const = q = 1: the sequence is constant.
+sq.lim_pinf = q = {0} > 1 and the first term is positive: the sequence tends to +∞.
+sq.lim_minf = q = {0} > 1 and the first term is negative: the sequence tends to -∞.
+sq.lim_none = q = {0} ≤ -1: the sequence has no limit.
+sq.fixed_pts = Possible limits (fixed points l = f(l)): {0}.
+q.ode = Solve the differential equation {0}.
+de.first = The equation is y' = {0}.
+de.particular = A constant solution: y = {0}.
+de.char = Characteristic equation: r² + {0}r + {1} = 0.
+de.general = General solution (A, B real constants): y = {0}.
+de.ic = With the initial conditions: y = {0}.
+q.plane = Find an equation of the plane through the three points.
+q.distance = Find the distance from the point to the plane.
+q.vectors = Compute the dot and cross products of u and v.
+ge.normal = AB = {0} and AC = {1}; a normal vector is n = AB ∧ AC = {2}.
+ge.aligned = The three points are aligned: they do not define a plane.
+ge.plane = The plane: {0} = 0.
+ge.dist = d = |ax₀ + by₀ + cz₀ + d|/√(a² + b² + c²) = ({0})/({1}) = {2}.
+ge.dot = u·v = {0}.
+ge.cross = u ∧ v = {0}.
+ge.norms = ‖u‖ = {0}, ‖v‖ = {1}.
+ge.cos = cos(u, v) = u·v/(‖u‖·‖v‖) = {0}.
+ge.ortho = u·v = 0: u and v are orthogonal.
+ge.colinear = u ∧ v = 0: u and v are collinear.
+
+q.bary = Find the barycentre G of the weighted points.
+q.locus = Find the set of points M such that Σ aᵢ·MAᵢ² = k.
+q.line = Find an equation of the line through the two points.
+q.lines = Find the relative position of the two lines.
+q.dline = Find the distance from the point to the line.
+q.conic = Find the nature and the elements of the curve.
+q.matrix = Matrix computation.
+q.affine = Find the nature of the map (x, y) ↦ (x', y').
+ba.zero = The sum of the weights is 0: there is no barycentre.
+ba.sum = Sum of the weights: {0} ≠ 0, so the barycentre exists.
+ba.g = G = (Σ aᵢ·Aᵢ)/(Σ aᵢ) = {0}.
+ba.reduce = With G: Σ aᵢ·MAᵢ² = {0}·MG² + Σ aᵢ·GAᵢ², and Σ aᵢ·GAᵢ² = {1}.
+ba.mg2 = So MG² = {0}.
+ba.empty = MG² < 0: the set is empty.
+ba.point = The set is the single point G{0}.
+ba.circle = The set is the circle of centre G{0} and radius {1}.
+an.dir = A direction vector: {0}.
+an.line = An equation: {0} = 0.
+an.slope = Slope: {0}.
+an.perp = The normal vectors are orthogonal: the lines are perpendicular.
+an.parallel = The lines are parallel (no single intersection point).
+an.inter = The determinant {0} ≠ 0: the lines meet at {1}.
+an.dist = d = |ax₀ + by₀ + c|/√(a² + b²) = ({0})/({1}) = {2}.
+co.square = Completing the squares: {0} = {1}.
+co.degenerate = The right side is 0: a point or two lines, not a proper conic.
+co.empty = No point satisfies the equation: the set is empty.
+co.circle = It is the circle of centre {0} and radius {1}.
+co.ellipse = {0} = 1: it is an ellipse of centre {1}, with half-axes {2} and {3}.
+co.ellipse_foci = c = {0}, eccentricity e = {1}; the foci are on the axis parallel to {2} through the centre, at distance c.
+co.hyperbola = {0} = 1: it is a hyperbola of centre {1}, with a = {2} and b = {3}.
+co.hyp_foci = c = √(a² + b²) = {0}, eccentricity e = {1}; transverse axis parallel to {2}; asymptotes of slope ±{3} through the centre.
+co.parabola = {0} = {1}: it is a parabola of vertex {2}, focus {3} and directrix {4} = {5}.
+ma.det = det(A) = {0}.
+ma.singular = det(A) = 0: A is not invertible.
+ma.inv = A⁻¹ = (1/det A)·ᵗcom(A) = {0}.
+ma.char = Characteristic polynomial: P(λ) = {0} (λ written l).
+ma.eigen = Eigenvalues (roots of P): {0}.
+ma.vector = For λ = {0}, an eigenvector: {1}.
+ma.proj = A = λ₁P₁ + λ₂P₂ with P₁ = {0} and P₂ = {1} (P₁² = P₁, P₂² = P₂, P₁P₂ = 0).
+ma.pow = A^{0} = {1}.
+ma.solve = X = A⁻¹B = {0}.
+af.matrix = Matrix of the linear part: {0}.
+af.direct = It has the form [a -b ; b a]: in complex numbers z' = {0}.
+af.indirect = It has the form [a b ; b -a]: in complex numbers z' = ({0})·z̄ + b.
+af.reflection = |a| = 1 and it has fixed points: it is the reflection in the line through {0} at angle {1}.
+af.glide = |a| = 1 without fixed point: it is a glide reflection (axis at angle {0}).
+af.anti = It is an indirect similarity of ratio {0}.
+af.other = det = {0}: an affine map that is not a similarity.
+
+q.area = Find the area between the curve of {0} and the x-axis for x from {1} to {2}.
+q.mean = Find the mean value of {0} on [{1} ; {2}].
+q.sum = Compute the sum of {0} for k from {1} to {2}.
+q.inter = Find the intersection of the line (AB) and the plane.
+q.bayes = Find P(B) (total probability) and P(A|B) (Bayes).
+i.area_cuts = An antiderivative is F(x) = {0}; f changes sign at most at the points {1}, so we add |F| differences on each piece.
+i.area = Area = {0} (area units).
+i.mean = Mean value μ = (1/(b - a))·∫ f = {0}.
+sq.sum_direct = Adding the terms: S = {0}.
+sq.sum_arith = Arithmetic sum: (number of terms)×(first + last)/2 = {0}×({1} + {2})/2 = {3}.
+sq.sum_geom = Geometric sum of ratio q = {0}: first×(1 - q^(number of terms))/(1 - q) = {1}×(1 - {0}^({2}))/(1 - {0}) = {3}.
+ge.param = A parametric representation of (AB): M = {0} + t·{1}.
+ge.in_plane = The line lies in the plane.
+ge.parallel = The line is parallel to the plane and does not meet it.
+ge.inter = Substituting gives t = {0}: the intersection point is {1}.
+pr.total = Total probability: P(B) = P(A)·P(B|A) + P(Ā)·P(B|Ā) = {0}×{1} + {2}×{3} = {4}.
+pr.bayes = Bayes: P(A|B) = P(A)·P(B|A)/P(B) = {0}.
+s.sin_zero = sin(u) = 0 ⇔ u = kπ (k ∈ ℤ), here u = {0}.
+s.cos_zero = cos(u) = 0 ⇔ u = π/2 + kπ (k ∈ ℤ), here u = {0}.
+
+q.param = Study the parametric curve x(t) = {0}, y(t) = {1}.
+pa.deriv = x'(t) = {0} and y'(t) = {1}.
+pa.horizontal = At t = {0}: y'(t) = 0 and x'(t) ≠ 0, horizontal tangent at the point ({1} ; {2}).
+pa.vertical = At t = {0}: x'(t) = 0 and y'(t) ≠ 0, vertical tangent at the point ({1} ; {2}).
+pa.stationary = At t = {0}: x'(t) = y'(t) = 0, a stationary point ({1} ; {2}).
+pa.speed = Velocity vector at t = {0}: V = ({1} ; {2}).
+q.fluct = Fluctuation interval at 95 % for p = {0} and samples of size n = {1}.
+q.conf = Confidence interval at 95 % for an observed frequency f = {0} on n = {1}.
+sa.cond = Conditions: n = {0} ≥ 30, np = {1} ≥ 5, n(1 - p) = {2} ≥ 5.
+sa.cond_no = Warning: the conditions n ≥ 30, np ≥ 5, n(1 - p) ≥ 5 are not met (n = {0}, np = {1}, n(1 - p) = {2}): the interval is only indicative.
+sa.fluct = I = [p - 1.96·√(p(1 - p)/n) ; p + 1.96·√(p(1 - p)/n)] = {0}.
+sa.accept = f = {0} is in I: we do not reject the hypothesis (risk 5 %).
+sa.reject = f = {0} is outside I: we reject the hypothesis (risk 5 %).
+sa.conf = [f - 1/√n ; f + 1/√n] with f = {0} and n = {1}: {2}.
+pa.range = The functions are periodic: we study the curve for t in [{0} ; {1}].
+q.map2 = Find the map that takes A to A' and B to B', and its nature.
+c.map_direct = A direct similarity is z' = az + b: from the two points, a = {0} and b = {1}, so z' = {2}.
+c.map_indirect = An indirect map is z' = a·z̄ + b (w stands for z̄): a = {0} and b = {1}, so z' = {2}.
+c.reflection = |a| = 1 and a·b̄ + b = 0: it has fixed points, it is a reflection (an antidéplacement).
+c.glide = |a| = 1 without fixed point: it is a glide reflection (an antidéplacement).
+c.indirect_sim = |a| = {0} ≠ 1: it is an indirect similarity of ratio {0}.
+q.mat_det = Compute the determinant of A = {0}.
+q.mat_inv = Compute the inverse of A = {0}.
+q.mat_eigen = Find the eigenvalues of A = {0}.
+q.mat_pow = Compute the power of A = {0}.
+s.ln_eq = ln a = ln b ⇔ a = b (with a > 0 and b > 0): {0} = {1}.
+s.reject = {0} is rejected: it is not in the domain.
+q.draw = An urn holds {0} favourable balls and {1} others. {2} balls are drawn at once: find the probability of exactly {3} favourable balls.
+pr.draw_total = Simultaneous draws are equally likely: there are C({0}, {1}) = {2} of them.
+pr.draw_fav = Favourable cases: choose {1} of the {0} favourable balls and {3} of the {2} others, so C({0}, {1})·C({2}, {3}) = {4}.
+pr.draw_p = P = favourable / possible = ({0})/({1}) = {2}.
+q.fact = Compute {0}! ({0} factorial).
+pr.fact = {0}! = 1 × 2 × … × {0} = {1}.
+q.stats = Find the mean, the variance and the standard deviation of the series.
+pr.mean = Mean: x̄ = (sum of the values)/(count) = {0}/{1} = {2}.
+pr.svar = Variance: V = (mean of the squares) - x̄² = {0} - ({1})² = {2}; standard deviation σ = √V ≈ {3}.
+q.cond = Find P(A|B) given P(A∩B) = {0} and P(B) = {1}.
+pr.cond = Conditional probability: P(A|B) = P(A∩B)/P(B) = ({0})/({1}) = {2}.
+q.asym = Find the asymptotes of the curve of f(x) = {0}.
+st.no_asym = The curve has no straight asymptote.
+q.monotony = Is the sequence uₙ = {0} increasing or decreasing?
+q.drawk = {1} balls are drawn at once from an urn of {0}: find the probability of the asked composition.
+pr.drawk_fav = Favourable cases: choose the asked number of each colour, that is {0} = {1}.
+q.euclid = Divide {0} by {1} (Euclidean division).
+pr.euclid = {0} = {1} × {2} + {3} with 0 ≤ {3} < {1}: the quotient is {2} and the remainder {3}.
+q.varx = Find V(X) given E(X) = {0} and E(X²) = {1}.
+pr.varx = König's formula: V(X) = E(X²) - E(X)² = {0} - ({1})² = {2}; σ(X) = √V(X) ≈ {3}.
+q.condb = Find P(B) given P(A∩B) = {0} and P(A|B) = {1}.
+pr.condb = P(A|B) = P(A∩B)/P(B), so P(B) = P(A∩B)/P(A|B) = ({0})/({1}) = {2}.
+q.percent = Compute {0} % of {1}.
+pr.percent = {0} % of {1} = {0}/100 × {1} = {2}.

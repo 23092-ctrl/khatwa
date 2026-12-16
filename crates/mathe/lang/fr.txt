@@ -1,0 +1,322 @@
+# Phrases des étapes MajorBacAI, en français. `{0}`, `{1}`… sont des expressions.
+# Une phrase par ligne : clé = texte
+
+q.derive = Calculer la dérivée de f(x) = {0}.
+q.solve_r = Résoudre dans ℝ l'équation {0} = {1}.
+q.solve_c = Résoudre dans ℂ l'équation {0} = {1}.
+
+d.sum = f(x) = {0} est une somme : on dérive chaque terme.
+d.sum_in = {0} est une somme : on dérive chaque terme.
+d.power = ({0})' = {1} (dérivée d'une puissance : (xⁿ)' = n·xⁿ⁻¹).
+d.const = ({0})' = {1}·({2})' = {3} (le facteur constant reste).
+d.basic = ({0})' = {1}.
+d.product = {0} est un produit u·v avec u = {1} et v = {2}. Comme u' = {3} et v' = {4}, (uv)' = u'v + uv' = {5}.
+d.quotient = {0} est un quotient u/v avec u = {1} et v = {2}. Comme u' = {3} et v' = {4}, (u/v)' = (u'v - uv')/v² = {5}.
+d.chain_pow = {0} est de la forme uⁿ avec u = {1}, donc (uⁿ)' = n·uⁿ⁻¹·u'. Ici u' = {2}, d'où {3}.
+d.chain_sqrt = {0} est de la forme √u avec u = {1}, donc (√u)' = u'/(2√u). Ici u' = {2}, d'où {3}.
+d.chain_exp = {0} est de la forme eᵘ avec u = {1}, donc (eᵘ)' = u'·eᵘ. Ici u' = {2}, d'où {3}.
+d.chain_ln = {0} est de la forme ln(u) avec u = {1}, donc (ln u)' = u'/u. Ici u' = {2}, d'où {3}.
+d.chain_sin = {0} est de la forme sin(u) avec u = {1}, donc (sin u)' = u'·cos(u). Ici u' = {2}, d'où {3}.
+d.chain_cos = {0} est de la forme cos(u) avec u = {1}, donc (cos u)' = -u'·sin(u). Ici u' = {2}, d'où {3}.
+d.chain_tan = {0} est de la forme tan(u) avec u = {1}, donc (tan u)' = u'·(1 + tan²(u)). Ici u' = {2}, d'où {3}.
+d.chain_abs = {0} est de la forme |u| avec u = {1}, donc |u|' = u'·u/|u| là où u ≠ 0. Ici u' = {2}, d'où {3}.
+d.result = f'(x) = {0}
+
+s.standard = On ramène tout dans un seul membre : {0} = 0.
+s.identity = L'équation se réduit à 0 = 0 : tout nombre est solution.
+s.impossible = L'équation se réduit à {0} = 0, ce qui est impossible : pas de solution.
+s.linear = C'est une équation du premier degré : {0}·x = {1}, donc x = {2}.
+s.quad = C'est une équation du second degré ax² + bx + c = 0 avec a = {0}, b = {1}, c = {2}.
+s.delta = Discriminant : Δ = b² - 4ac = {0}.
+s.delta_pos = Δ > 0, donc deux solutions réelles : x₁ = (-b - √Δ)/(2a) = {0} et x₂ = (-b + √Δ)/(2a) = {1}.
+s.delta_zero = Δ = 0, donc une solution double : x₀ = -b/(2a) = {0}.
+s.delta_neg_r = Δ < 0, donc pas de solution réelle.
+s.delta_neg_c = Δ < 0, donc deux solutions complexes conjuguées : z₁ = (-b - i√(-Δ))/(2a) = {0} et z₂ = (-b + i√(-Δ))/(2a) = {1}.
+s.root = {0} est une racine évidente : P({0}) = 0.
+s.factor = On peut donc factoriser : P(x) = ({0})({1}). On résout maintenant {1} = 0.
+s.set = S = {{0}}
+s.set_empty = S = ∅
+s.set_all = S = ℝ
+
+q.limit = Calculer la limite de f(x) = {0} quand x → {1}.
+l.direct = f est définie et continue en ce point, donc la limite est sa valeur : {0}.
+l.sides = En {0}, la limite à gauche ({1}) et la limite à droite ({2}) sont différentes : pas de limite.
+l.part = lim {0} = {2} quand x → {1}.
+l.fi = C'est une forme indéterminée {0}.
+l.t_highest = À l'infini, une fonction rationnelle se comporte comme le quotient de ses termes de plus haut degré : {0} / {1} = {2}.
+l.t_highest_poly = À l'infini, un polynôme se comporte comme son terme de plus haut degré : {0}.
+l.t_growth = On conclut par croissances comparées : eˣ l'emporte sur toute puissance de x, et toute puissance de x l'emporte sur ln x.
+l.t_conjugate = On multiplie par l'expression conjuguée pour faire disparaître la racine carrée.
+l.t_factor = On factorise le numérateur et le dénominateur par {0} et on simplifie : f(x) = {1} au voisinage du point.
+l.t_usual = On utilise une limite usuelle (sin u/u → 1, (eᵘ - 1)/u → 1, ln(1 + u)/u → 1 quand u → 0).
+l.by_sum = Par somme de limites.
+l.by_product = Par produit ou quotient de limites.
+l.compose = Par composition de limites.
+l.result = lim f(x) = {2} quand x → {1}.
+s.biquad = C'est une équation bicarrée : en posant X = x², elle devient {0}X² + {1}X + {2} = 0.
+s.biquad_back = On revient à x avec x² = X : x = {0}.
+s.numeric = Pas de méthode exacte ici : les solutions sont approchées numériquement : {0}.
+
+fmt.arg = {0}
+q.study = Étudier la fonction f(x) = {0}.
+st.domain = Ensemble de définition : f est définie sur D = {0}.
+st.asym_v = La droite x = {0} est une asymptote verticale.
+st.asym_h = La droite y = {0} est une asymptote horizontale en {1}.
+st.asym_o = La droite y = {0} est une asymptote oblique en {1}.
+st.deriv = f est dérivable sur D et f'(x) = {0}.
+st.zeros = f'(x) = 0 pour x = {0}.
+st.no_zero = f'(x) ne s'annule pas sur D.
+st.up = f est croissante sur {0}.
+st.down = f est décroissante sur {0}.
+st.max = f admet un maximum local en x = {0} : f({0}) = {1}.
+st.min = f admet un minimum local en x = {0} : f({0}) = {1}.
+s.numeric_none = {0} n'a pas de racine réelle (ses variations montrent qu'il ne s'annule pas).
+q.ineq = Résoudre dans ℝ l'inéquation {0} {1} {2}.
+s.domain = Tout est défini pour x dans {0}.
+s.ineq_sign = On étudie le signe de {0}.
+s.product_zero = Un produit est nul si et seulement si l'un de ses facteurs est nul : {0} = 0.
+s.exp_pos = {0} > 0 pour tout x : ce facteur ne s'annule jamais.
+s.ln_zero = ln(u) = 0 ⇔ u = 1, donc {0} = 1.
+s.fraction = On réduit au même dénominateur, {0} : c'est nul quand le numérateur {1} est nul (et le dénominateur non nul).
+s.iso = On isole : {0} = {1}.
+s.sub_exp = On pose X = {0} (X > 0) : l'équation devient une équation polynomiale en X : {1} = 0.
+s.sub_back_exp = X = {0}, et on garde les valeurs positives de X = {1}.
+s.sub_ln = On pose X = ln(x) : l'équation devient {0} = 0 (x remplacé par X).
+s.sub_back_ln = X = {0}, puis x = e^X.
+s.numeric_scan = Aucune méthode exacte ne s'applique à {0} = 0 : les solutions sont approchées numériquement : {1}.
+s.linear1 = C'est une équation du premier degré : x = {0}.
+s.quotient_zero = Un quotient est nul quand son numérateur est nul : {0} = 0 ⇔ {1} = 0.
+
+q.primitive = Déterminer une primitive de f(x) = {0}.
+q.integral = Calculer l'intégrale de {0} de {1} à {2}.
+i.linear = {0} est une somme : on intègre terme à terme (linéarité).
+i.table = D'après le tableau des primitives : une primitive de {0} est {1}.
+i.affine = {0} est de la forme g(ax + b) avec ax + b = {1} et a = {2} : une primitive est G(ax + b)/a = {3}.
+i.u_form = {0} est de la forme u'·h(u) avec u = {1} et u' = {2} : une primitive est H(u) = {3}.
+i.parts = Intégration par parties pour {0} : u = {1}, v' = {2}, donc u' = {3}, v = {4}, et ∫u·v' = u·v - ∫u'·v = {5}.
+i.rational = On décompose {0} = {1}, donc une primitive est {2}.
+i.result = F(x) = {0} + C
+i.def = Avec F(x) = {0} : l'intégrale vaut F({2}) - F({1}) = {3}.
+i.value = ∫ {0} dx de {1} à {2} = {3}
+
+q.complex = Écrire z = {0} sous forme algébrique, trigonométrique et exponentielle.
+q.transform = Déterminer la nature de la transformation z ↦ {0}.
+c.alg = z = {0} = {1} : Re(z) = {2} et Im(z) = {3}.
+c.mod = |z| = √(Re(z)² + Im(z)²) = {0}.
+c.arg = cos θ = Re(z)/|z| = {0} et sin θ = Im(z)/|z| = {1}, donc arg(z) = {2} (mod 2π).
+c.forms = z = {0}(cos({1}) + i·sin({1})) = {2}·e^({3}).
+c.answer = z = {0}, |z| = {1}, arg(z) = {2}
+c.sqrt = Une racine carrée δ de {0} vérifie x² - y² = Re, 2xy = Im, x² + y² = |Δ| : δ = {1}.
+c.quad_roots = z₁ = (-b - δ)/(2a) = {0} et z₂ = (-b + δ)/(2a) = {1}.
+c.nth = Les solutions de z^{0} = {1} sont z_k = {2}·e^(i({3} + 2kπ)/{0}), k = 0…{0}-1 : {4}.
+c.translation = a = 1 : c'est la translation de vecteur d'affixe {0}.
+c.homothety = a est réel (≠ 1) : c'est l'homothétie de centre Ω({0}) et de rapport {1}.
+c.rotation = |a| = 1 : c'est la rotation de centre Ω({0}) et d'angle {1}.
+c.similarity = C'est la similitude directe de centre Ω({0}), de rapport {1} et d'angle {2}.
+
+q.gcd = Calculer PGCD({0}, {1}) par l'algorithme d'Euclide.
+q.bezout = Trouver des entiers u, v tels que {0}u + {1}v = PGCD({0}, {1}).
+q.dioph = Résoudre dans ℤ² l'équation {0}x + {1}y = {2}.
+q.powmod = Trouver le reste de la division de {0}^{1} par {2}.
+q.congr = Résoudre {0}x ≡ {1} [{2}].
+q.factor = Décomposer {0} en facteurs premiers.
+q.comb = Dénombrer les façons de choisir {1} éléments parmi {0}.
+q.binom = X suit la loi binomiale B({0}, {1}) : calculer P(X = {2}).
+q.law = Calculer l'espérance et la variance de X.
+q.regress = Déterminer la droite de régression de y en x.
+q.system = Résoudre le système linéaire.
+ar.div = {0} = {1} × {2} + {3}
+ar.gcd = Le dernier reste non nul est PGCD({0}, {1}) = {2}.
+ar.bezout = En remontant les divisions : {0} × ({1}) + {2} × ({3}) = {4} (Bézout).
+ar.dio_none = PGCD = {0} ne divise pas {1} : pas de solution entière.
+ar.dio_part = Une solution particulière : x₀ = {0}, y₀ = {1} ({2}x₀ + {3}y₀ = {4}).
+ar.dio_gen = Par soustraction et le théorème de Gauss : x = {0} + {1}k, y = {2} - {3}k, k ∈ ℤ.
+ar.period = Puissances modulo {2} : {0}. Le cycle est de longueur {1}.
+ar.reduce = {0} = {1} × {2} + {3}.
+ar.powmod = Donc {0}^{1} ≡ {2} [{3}].
+ar.congr_none = PGCD = {0} ne divise pas {1} : pas de solution.
+ar.congr_inv = Un inverse de {0} modulo {1} (ramené modulo {3}) est {2} : on multiplie les deux membres par lui.
+ar.congr = x ≡ {0} [{1}].
+ar.factor = {0} = {1} ; il a {2} diviseurs positifs.
+ar.prime = {0} est premier.
+pr.comb = Combinaisons (l'ordre ne compte pas) : C({0}, {1}) = {2}.
+pr.arr = Arrangements (l'ordre compte, sans répétition) : A({0}, {1}) = {2}.
+pr.lists = Listes avec répétition : {0}^{1} = {2}.
+pr.binom = P(X = {2}) = C({0}, {2})·p^{2}·(1 - p)^({0} - {2}) avec p = {1} : C = {3}, donc P(X = {2}) = {4}.
+pr.binom_le = P(X ≤ {0}) = {1} et P(X ≥ {0}) = {2}.
+pr.binom_ev = E(X) = np = {0} et V(X) = np(1 - p) = {1}.
+pr.not_law = Les probabilités ont pour somme {0}, pas 1 : ce n'est pas une loi de probabilité.
+pr.expect = E(X) = Σ xᵢ·pᵢ = {0}.
+pr.var = E(X²) = {0}, donc V(X) = E(X²) - E(X)² = {1}.
+st2.means = Moyennes : x̄ = {0}, ȳ = {1}.
+st2.var = V(x) = {0}, V(y) = {1}, cov(x, y) = {2}.
+st2.line = Droite des moindres carrés : a = cov(x, y)/V(x) = {0}, b = ȳ - a·x̄ = {1}.
+st2.r = Coefficient de corrélation r = cov(x, y)/(σx·σy) = {0}.
+sy.elim = L{0} ← L{0} - ({1})·L{2} : {3}
+sy.singular = Le déterminant est nul : le système n'a pas exactement une solution.
+sy.no_unique = Pas de solution unique (aucune, ou une infinité).
+
+q.tangent = Déterminer la tangente à la courbe de f(x) = {0} au point d'abscisse {1}.
+tg.values = En x = {0} : f({0}) = {1} et f'({0}) = {2}.
+tg.line = La tangente a pour équation y = f'(a)(x - a) + f(a), soit y = {0}.
+q.sequence = Étudier la suite uₙ = {0}.
+q.recur = Étudier la suite u₀ = {1}, uₙ₊₁ = {0}.
+sq.terms = Premiers termes : {0}.
+sq.diff = uₙ₊₁ - uₙ = {0}.
+sq.up = C'est positif pour tout n : la suite est croissante.
+sq.down = C'est négatif pour tout n : la suite est décroissante.
+sq.const = C'est nul : la suite est constante.
+sq.not_mono = Le signe change : la suite n'est pas monotone.
+sq.limit = lim uₙ = {0} quand n → +∞.
+sq.arith = uₙ₊₁ = uₙ + {0} : suite arithmétique de raison r = {0}.
+sq.geom = uₙ₊₁ = {0}·uₙ : suite géométrique de raison q = {0}.
+sq.explicit = uₙ = {0}.
+sq.fixed = Le point fixe : l = a·l + b donne l = {0}.
+sq.aux = On pose vₙ = uₙ - {0} : vₙ₊₁ = {1}·vₙ, donc (vₙ) est géométrique de raison {1} et de premier terme v₀ = {2}.
+sq.lim_l = Comme |{0}| < 1, ({0})ⁿ → 0 et lim uₙ = {1}.
+sq.lim_0 = |q| = |{0}| < 1, donc la suite converge vers 0.
+sq.lim_const = q = 1 : la suite est constante.
+sq.lim_pinf = q = {0} > 1 et le premier terme est positif : la suite tend vers +∞.
+sq.lim_minf = q = {0} > 1 et le premier terme est négatif : la suite tend vers -∞.
+sq.lim_none = q = {0} ≤ -1 : la suite n'a pas de limite.
+sq.fixed_pts = Limites possibles (points fixes l = f(l)) : {0}.
+q.ode = Résoudre l'équation différentielle {0}.
+de.first = L'équation s'écrit y' = {0}.
+de.particular = Une solution constante : y = {0}.
+de.char = Équation caractéristique : r² + {0}r + {1} = 0.
+de.general = Solution générale (A, B constantes réelles) : y = {0}.
+de.ic = Avec les conditions initiales : y = {0}.
+q.plane = Déterminer une équation du plan passant par les trois points.
+q.distance = Calculer la distance du point au plan.
+q.vectors = Calculer le produit scalaire et le produit vectoriel de u et v.
+ge.normal = AB = {0} et AC = {1} ; un vecteur normal est n = AB ∧ AC = {2}.
+ge.aligned = Les trois points sont alignés : ils ne définissent pas un plan.
+ge.plane = Le plan : {0} = 0.
+ge.dist = d = |ax₀ + by₀ + cz₀ + d|/√(a² + b² + c²) = ({0})/({1}) = {2}.
+ge.dot = u·v = {0}.
+ge.cross = u ∧ v = {0}.
+ge.norms = ‖u‖ = {0}, ‖v‖ = {1}.
+ge.cos = cos(u, v) = u·v/(‖u‖·‖v‖) = {0}.
+ge.ortho = u·v = 0 : u et v sont orthogonaux.
+ge.colinear = u ∧ v = 0 : u et v sont colinéaires.
+
+q.bary = Déterminer le barycentre G des points pondérés.
+q.locus = Déterminer l'ensemble des points M tels que Σ aᵢ·MAᵢ² = k.
+q.line = Déterminer une équation de la droite passant par les deux points.
+q.lines = Étudier la position relative des deux droites.
+q.dline = Calculer la distance du point à la droite.
+q.conic = Déterminer la nature et les éléments de la courbe.
+q.matrix = Calcul matriciel.
+q.affine = Déterminer la nature de l'application (x, y) ↦ (x', y').
+ba.zero = La somme des coefficients est nulle : pas de barycentre.
+ba.sum = Somme des coefficients : {0} ≠ 0, donc le barycentre existe.
+ba.g = G = (Σ aᵢ·Aᵢ)/(Σ aᵢ) = {0}.
+ba.reduce = Avec G : Σ aᵢ·MAᵢ² = {0}·MG² + Σ aᵢ·GAᵢ², et Σ aᵢ·GAᵢ² = {1}.
+ba.mg2 = Donc MG² = {0}.
+ba.empty = MG² < 0 : l'ensemble est vide.
+ba.point = L'ensemble est réduit au point G{0}.
+ba.circle = L'ensemble est le cercle de centre G{0} et de rayon {1}.
+an.dir = Un vecteur directeur : {0}.
+an.line = Une équation : {0} = 0.
+an.slope = Coefficient directeur : {0}.
+an.perp = Les vecteurs normaux sont orthogonaux : les droites sont perpendiculaires.
+an.parallel = Les droites sont parallèles (pas de point d'intersection unique).
+an.inter = Le déterminant {0} ≠ 0 : les droites se coupent en {1}.
+an.dist = d = |ax₀ + by₀ + c|/√(a² + b²) = ({0})/({1}) = {2}.
+co.square = Forme canonique : {0} = {1}.
+co.degenerate = Le second membre est nul : un point ou deux droites, pas une vraie conique.
+co.empty = Aucun point ne vérifie l'équation : l'ensemble est vide.
+co.circle = C'est le cercle de centre {0} et de rayon {1}.
+co.ellipse = {0} = 1 : c'est une ellipse de centre {1}, de demi-axes {2} et {3}.
+co.ellipse_foci = c = {0}, excentricité e = {1} ; les foyers sont sur l'axe parallèle à {2} passant par le centre, à la distance c.
+co.hyperbola = {0} = 1 : c'est une hyperbole de centre {1}, avec a = {2} et b = {3}.
+co.hyp_foci = c = √(a² + b²) = {0}, excentricité e = {1} ; axe focal parallèle à {2} ; asymptotes de pente ±{3} passant par le centre.
+co.parabola = {0} = {1} : c'est une parabole de sommet {2}, de foyer {3} et de directrice {4} = {5}.
+ma.det = det(A) = {0}.
+ma.singular = det(A) = 0 : A n'est pas inversible.
+ma.inv = A⁻¹ = (1/det A)·ᵗcom(A) = {0}.
+ma.char = Polynôme caractéristique : P(λ) = {0} (λ noté l).
+ma.eigen = Valeurs propres (racines de P) : {0}.
+ma.vector = Pour λ = {0}, un vecteur propre : {1}.
+ma.proj = A = λ₁P₁ + λ₂P₂ avec P₁ = {0} et P₂ = {1} (P₁² = P₁, P₂² = P₂, P₁P₂ = 0).
+ma.pow = A^{0} = {1}.
+ma.solve = X = A⁻¹B = {0}.
+af.matrix = Matrice de la partie linéaire : {0}.
+af.direct = Elle est de la forme [a -b ; b a] : en complexes z' = {0}.
+af.indirect = Elle est de la forme [a b ; b -a] : en complexes z' = ({0})·z̄ + b.
+af.reflection = |a| = 1 et elle a des points fixes : c'est la symétrie orthogonale d'axe passant par {0} et d'angle {1}.
+af.glide = |a| = 1 sans point fixe : c'est une symétrie glissée (axe d'angle {0}).
+af.anti = C'est une similitude indirecte de rapport {0}.
+af.other = det = {0} : une application affine qui n'est pas une similitude.
+
+q.area = Calculer l'aire entre la courbe de {0} et l'axe des abscisses pour x de {1} à {2}.
+q.mean = Calculer la valeur moyenne de {0} sur [{1} ; {2}].
+q.sum = Calculer la somme des {0} pour k de {1} à {2}.
+q.inter = Déterminer l'intersection de la droite (AB) et du plan.
+q.bayes = Calculer P(B) (probabilités totales) et P(A|B) (Bayes).
+i.area_cuts = Une primitive est F(x) = {0} ; f change de signe au plus aux points {1}, on additionne donc les |F(b) - F(a)| sur chaque morceau.
+i.area = Aire = {0} (unités d'aire).
+i.mean = Valeur moyenne μ = (1/(b - a))·∫ f = {0}.
+sq.sum_direct = En additionnant les termes : S = {0}.
+sq.sum_arith = Somme arithmétique : (nombre de termes)×(premier + dernier)/2 = {0}×({1} + {2})/2 = {3}.
+sq.sum_geom = Somme géométrique de raison q = {0} : premier×(1 - q^(nombre de termes))/(1 - q) = {1}×(1 - {0}^({2}))/(1 - {0}) = {3}.
+ge.param = Une représentation paramétrique de (AB) : M = {0} + t·{1}.
+ge.in_plane = La droite est contenue dans le plan.
+ge.parallel = La droite est strictement parallèle au plan.
+ge.inter = En remplaçant on trouve t = {0} : le point d'intersection est {1}.
+pr.total = Probabilités totales : P(B) = P(A)·P(B|A) + P(Ā)·P(B|Ā) = {0}×{1} + {2}×{3} = {4}.
+pr.bayes = Bayes : P(A|B) = P(A)·P(B|A)/P(B) = {0}.
+s.sin_zero = sin(u) = 0 ⇔ u = kπ (k ∈ ℤ), ici u = {0}.
+s.cos_zero = cos(u) = 0 ⇔ u = π/2 + kπ (k ∈ ℤ), ici u = {0}.
+
+q.param = Étudier la courbe paramétrée x(t) = {0}, y(t) = {1}.
+pa.deriv = x'(t) = {0} et y'(t) = {1}.
+pa.horizontal = En t = {0} : y'(t) = 0 et x'(t) ≠ 0, tangente horizontale au point ({1} ; {2}).
+pa.vertical = En t = {0} : x'(t) = 0 et y'(t) ≠ 0, tangente verticale au point ({1} ; {2}).
+pa.stationary = En t = {0} : x'(t) = y'(t) = 0, point stationnaire ({1} ; {2}).
+pa.speed = Vecteur vitesse à l'instant t = {0} : V = ({1} ; {2}).
+q.fluct = Intervalle de fluctuation au seuil de 95 % pour p = {0} et des échantillons de taille n = {1}.
+q.conf = Intervalle de confiance au niveau 95 % pour une fréquence observée f = {0} sur n = {1}.
+sa.cond = Conditions : n = {0} ≥ 30, np = {1} ≥ 5, n(1 - p) = {2} ≥ 5.
+sa.cond_no = Attention : les conditions n ≥ 30, np ≥ 5, n(1 - p) ≥ 5 ne sont pas vérifiées (n = {0}, np = {1}, n(1 - p) = {2}) : l'intervalle est seulement indicatif.
+sa.fluct = I = [p - 1,96·√(p(1 - p)/n) ; p + 1,96·√(p(1 - p)/n)] = {0}.
+sa.accept = f = {0} appartient à I : on ne rejette pas l'hypothèse (risque 5 %).
+sa.reject = f = {0} n'appartient pas à I : on rejette l'hypothèse (risque 5 %).
+sa.conf = [f - 1/√n ; f + 1/√n] avec f = {0} et n = {1} : {2}.
+pa.range = Les fonctions sont périodiques : on étudie la courbe pour t dans [{0} ; {1}].
+q.map2 = Déterminer l'application qui transforme A en A' et B en B', et sa nature.
+c.map_direct = Une similitude directe s'écrit z' = az + b : avec les deux points, a = {0} et b = {1}, donc z' = {2}.
+c.map_indirect = Une application indirecte s'écrit z' = a·z̄ + b (w désigne z̄) : a = {0} et b = {1}, donc z' = {2}.
+c.reflection = |a| = 1 et a·b̄ + b = 0 : elle a des points fixes, c'est une réflexion (un antidéplacement).
+c.glide = |a| = 1 sans point fixe : c'est une symétrie glissée (un antidéplacement).
+c.indirect_sim = |a| = {0} ≠ 1 : c'est une similitude indirecte de rapport {0}.
+q.mat_det = Calculer le déterminant de A = {0}.
+q.mat_inv = Calculer l'inverse de A = {0}.
+q.mat_eigen = Déterminer les valeurs propres de A = {0}.
+q.mat_pow = Calculer la puissance de A = {0}.
+s.ln_eq = ln a = ln b ⇔ a = b (avec a > 0 et b > 0) : {0} = {1}.
+s.reject = {0} est rejeté : il n'appartient pas à l'ensemble de définition.
+q.draw = Une urne contient {0} boules favorables et {1} autres. On tire {2} boules simultanément : calculer la probabilité d'obtenir exactement {3} boules favorables.
+pr.draw_total = Les tirages simultanés sont équiprobables : leur nombre est C({0}, {1}) = {2}.
+pr.draw_fav = Cas favorables : choisir {1} boules parmi les {0} favorables et {3} parmi les {2} autres, soit C({0}, {1})·C({2}, {3}) = {4}.
+pr.draw_p = P = cas favorables / cas possibles = ({0})/({1}) = {2}.
+q.fact = Calculer {0}! (factorielle de {0}).
+pr.fact = {0}! = 1 × 2 × … × {0} = {1}.
+q.stats = Calculer la moyenne, la variance et l'écart-type de la série.
+pr.mean = Moyenne : x̄ = (somme des valeurs)/(effectif) = {0}/{1} = {2}.
+pr.svar = Variance : V = (moyenne des carrés) - x̄² = {0} - ({1})² = {2} ; écart-type σ = √V ≈ {3}.
+q.cond = Calculer P(A|B) sachant que P(A∩B) = {0} et P(B) = {1}.
+pr.cond = Probabilité conditionnelle : P(A|B) = P(A∩B)/P(B) = ({0})/({1}) = {2}.
+q.asym = Déterminer les asymptotes de la courbe de f(x) = {0}.
+st.no_asym = La courbe n'a pas d'asymptote droite.
+q.monotony = Étudier le sens de variation de la suite uₙ = {0}.
+q.drawk = On tire simultanément {1} boules d'une urne de {0} boules : calculer la probabilité de la composition demandée.
+pr.drawk_fav = Cas favorables : choisir le nombre demandé dans chaque couleur, soit {0} = {1}.
+q.euclid = Effectuer la division euclidienne de {0} par {1}.
+pr.euclid = {0} = {1} × {2} + {3} avec 0 ≤ {3} < {1} : le quotient est {2} et le reste {3}.
+q.varx = Calculer V(X) sachant que E(X) = {0} et E(X²) = {1}.
+pr.varx = Formule de König : V(X) = E(X²) - E(X)² = {0} - ({1})² = {2} ; σ(X) = √V(X) ≈ {3}.
+q.condb = Calculer P(B) sachant que P(A∩B) = {0} et P(A|B) = {1}.
+pr.condb = P(A|B) = P(A∩B)/P(B), donc P(B) = P(A∩B)/P(A|B) = ({0})/({1}) = {2}.
+q.percent = Calculer {0} % de {1}.
+pr.percent = {0} % de {1} = {0}/100 × {1} = {2}.

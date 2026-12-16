@@ -1,0 +1,8 @@
+[package]
+name = "mathe"
+version = "0.1.0"
+edition = "2024"
+description = "Exact math engine for MajorBacAI: parses, simplifies, differentiates and solves, with explained steps."
+license = "MIT"
+
+[dependencies]

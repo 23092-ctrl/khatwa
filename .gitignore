@@ -1,0 +1,6 @@
+target/
+data/
+.superpowers/
+__pycache__/
+.venv/
+*.pt

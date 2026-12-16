@@ -1,0 +1,9 @@
+[workspace]
+resolver = "3"
+members = ["crates/mathe", "crates/tutor", "crates/khatwa", "crates/web"]
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true

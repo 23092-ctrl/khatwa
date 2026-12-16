@@ -1,0 +1,3 @@
+# Hassaniya (الحسانية). Every sentence missing here falls back to Arabic (ar.txt).
+# Written by native speakers only: copy a line from ar.txt, keep the key and the {0}, {1}…
+# placeholders, and translate the text. One sentence per line: key = text

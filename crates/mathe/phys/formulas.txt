@@ -1,0 +1,575 @@
+# Relations of the 7AS physics and chemistry syllabus (IPN, Séries C and D).
+#
+# @ id | chapter | relation as written in class
+#   fr: / ar: / en: name of the relation
+#   ex: a worked example: the data, then "?" and the asked symbol (also the quiz template)
+#   symbol | unit | name fr | name ar | name en | expression of this symbol from the others
+#
+# Expressions use the other symbols, numbers, pi, sqrt(), ln(), log(), e^(), sin(), cos().
+# The engine picks the relation that links the unknown to the given values, converts the
+# units, isolates the unknown and does the numerical application.
+
+@ newton | dynamics | F = m·a
+  fr: Deuxième loi de Newton
+  ar: القانون الثاني لنيوتن
+  en: Newton's second law
+  ex: m = 2 kg ; a = 3 m/s^2 ? F
+  F | N | force | القوة | force | m*a
+  m | kg | masse | الكتلة | mass | F/a
+  a | m/s^2 | accélération | التسارع | acceleration | F/m
+
+@ weight | dynamics | P = m·g
+  fr: Poids d'un corps
+  ar: ثقل جسم
+  en: Weight of a body
+  ex: m = 500 g ? P
+  P | N | poids | الثقل | weight | m*g
+  m | kg | masse | الكتلة | mass | P/g
+  g | m/s^2 | intensité de la pesanteur | شدة الجاذبية | gravity | P/m
+
+@ uniform_acc_v | dynamics | v = a·t + v0
+  fr: Mouvement rectiligne uniformément varié (vitesse)
+  ar: الحركة المستقيمة المتغيرة بانتظام (السرعة)
+  en: Uniformly accelerated motion (velocity)
+  ex: v0 = 2 m/s ; a = 1,5 m/s^2 ; t = 4 s ? v
+  v | m/s | vitesse | السرعة | velocity | a*t + v0
+  a | m/s^2 | accélération | التسارع | acceleration | (v - v0)/t
+  t | s | durée | المدة | time | (v - v0)/a
+  v0 | m/s | vitesse initiale | السرعة الابتدائية | initial velocity | v - a*t
+
+@ uniform_acc_x | dynamics | x = ½·a·t² + v0·t
+  fr: Mouvement rectiligne uniformément varié (position)
+  ar: الحركة المستقيمة المتغيرة بانتظام (الموضع)
+  en: Uniformly accelerated motion (position)
+  ex: a = 2 m/s^2 ; t = 5 s ; v0 = 1 m/s ? x
+  x | m | distance parcourue | المسافة المقطوعة | distance | a*t^2/2 + v0*t
+  a | m/s^2 | accélération | التسارع | acceleration | 2*(x - v0*t)/t^2
+  v0 | m/s | vitesse initiale | السرعة الابتدائية | initial velocity | (x - a*t^2/2)/t
+
+@ torricelli | dynamics | v² − v0² = 2·a·d
+  fr: Relation indépendante du temps
+  ar: العلاقة المستقلة عن الزمن
+  en: Time-independent relation
+  ex: v0 = 0 m/s ; a = 2 m/s^2 ; d = 25 m ? v
+  v | m/s | vitesse | السرعة | velocity | sqrt(v0^2 + 2*a*d)
+  v0 | m/s | vitesse initiale | السرعة الابتدائية | initial velocity | sqrt(v^2 - 2*a*d)
+  a | m/s^2 | accélération | التسارع | acceleration | (v^2 - v0^2)/(2*d)
+  d | m | distance | المسافة | distance | (v^2 - v0^2)/(2*a)
+
+@ work | dynamics | W = F·d·cos α
+  fr: Travail d'une force constante
+  ar: عمل قوة ثابتة
+  en: Work of a constant force
+  ex: F = 10 N ; d = 5 m ; alpha = 60° ? W
+  W | J | travail | العمل | work | F*d*cos(alpha)
+  F | N | force | القوة | force | W/(d*cos(alpha))
+  d | m | déplacement | الانتقال | displacement | W/(F*cos(alpha))
+  alpha | rad | angle | الزاوية | angle | acos(W/(F*d))
+
+@ kinetic | dynamics | Ec = ½·m·v²
+  fr: Énergie cinétique
+  ar: الطاقة الحركية
+  en: Kinetic energy
+  ex: m = 1200 kg ; v = 72 km/h ? Ec
+  Ec | J | énergie cinétique | الطاقة الحركية | kinetic energy | m*v^2/2
+  m | kg | masse | الكتلة | mass | 2*Ec/v^2
+  v | m/s | vitesse | السرعة | velocity | sqrt(2*Ec/m)
+
+@ potential | dynamics | Ep = m·g·h
+  fr: Énergie potentielle de pesanteur
+  ar: الطاقة الكامنة الثقالية
+  en: Gravitational potential energy
+  ex: m = 2 kg ; h = 5 m ? Ep
+  Ep | J | énergie potentielle | الطاقة الكامنة | potential energy | m*g*h
+  m | kg | masse | الكتلة | mass | Ep/(g*h)
+  h | m | hauteur | الارتفاع | height | Ep/(m*g)
+
+@ free_fall | dynamics | v = √(2·g·h)
+  fr: Chute libre sans vitesse initiale
+  ar: السقوط الحر دون سرعة ابتدائية
+  en: Free fall from rest
+  ex: h = 20 m ? v
+  v | m/s | vitesse | السرعة | velocity | sqrt(2*g*h)
+  h | m | hauteur de chute | ارتفاع السقوط | height | v^2/(2*g)
+
+@ free_fall_t | dynamics | v = g·t
+  fr: Chute libre sans vitesse initiale : vitesse après une durée
+  ar: السقوط الحر دون سرعة ابتدائية: السرعة بعد مدة
+  en: Free fall from rest: speed after a time
+  ex: t = 3 s ? v
+  v | m/s | vitesse | السرعة | velocity | g*t
+  t | s | durée de chute | مدة السقوط | fall time | v/g
+
+@ free_fall_h | dynamics | h = ½·g·t²
+  fr: Chute libre sans vitesse initiale : hauteur parcourue
+  ar: السقوط الحر دون سرعة ابتدائية: المسافة المقطوعة
+  en: Free fall from rest: distance fallen
+  ex: t = 2 s ? h
+  h | m | hauteur de chute | ارتفاع السقوط | height | g*t^2/2
+  t | s | durée de chute | مدة السقوط | fall time | sqrt(2*h/g)
+
+@ incline | dynamics | a = g·sin(α)
+  fr: Plan incliné sans frottement
+  ar: مستوى مائل دون احتكاك
+  en: Frictionless inclined plane
+  ex: alpha = 30° ? a
+  a | m/s^2 | accélération | التسارع | acceleration | g*sin(alpha)
+
+@ range | applications | D = v0²·sin(2α)/g
+  fr: Portée d'un projectile
+  ar: مدى قذيفة
+  en: Range of a projectile
+  ex: v0 = 20 m/s ; alpha = 45° ? D
+  D | m | portée | المدى | range | v0^2*sin(2*alpha)/g
+  v0 | m/s | vitesse initiale | السرعة الابتدائية | initial velocity | sqrt(D*g/sin(2*alpha))
+
+@ max_height | applications | H = v0²·sin²(α)/(2·g)
+  fr: Flèche (hauteur maximale) d'un projectile
+  ar: الذروة (أقصى ارتفاع) لقذيفة
+  en: Maximum height of a projectile
+  ex: v0 = 20 m/s ; alpha = 30° ? H
+  H | m | flèche | الذروة | maximum height | v0^2*sin(alpha)^2/(2*g)
+  v0 | m/s | vitesse initiale | السرعة الابتدائية | initial velocity | sqrt(2*g*H)/sin(alpha)
+
+@ centripetal | applications | a = v²/r
+  fr: Accélération du mouvement circulaire uniforme
+  ar: تسارع الحركة الدائرية المنتظمة
+  en: Acceleration in uniform circular motion
+  ex: v = 10 m/s ; r = 50 m ? a
+  a | m/s^2 | accélération normale | التسارع الناظمي | acceleration | v^2/r
+  v | m/s | vitesse | السرعة | velocity | sqrt(a*r)
+  r | m | rayon | نصف القطر | radius | v^2/a
+
+@ satellite_v | applications | v = √(G·M/r)
+  fr: Vitesse d'un satellite en orbite circulaire
+  ar: سرعة قمر اصطناعي في مدار دائري
+  en: Speed of a satellite in circular orbit
+  ex: M = 6×10^24 kg ; r = 7000 km ? v
+  v | m/s | vitesse | السرعة | velocity | sqrt(G*M/r)
+  r | m | rayon de l'orbite | نصف قطر المدار | orbit radius | G*M/v^2
+  M | kg | masse de l'astre | كتلة الكوكب | mass of the planet | v^2*r/G
+
+@ satellite_T | applications | T = 2·π·r/v
+  fr: Période de révolution d'un satellite
+  ar: دور قمر اصطناعي
+  en: Orbital period of a satellite
+  ex: r = 7000 km ; v = 7,5 km/s ? T
+  T | s | période | الدور | period | 2*pi*r/v
+  r | m | rayon de l'orbite | نصف قطر المدار | orbit radius | v*T/(2*pi)
+  v | m/s | vitesse | السرعة | velocity | 2*pi*r/T
+
+@ spring_T | oscillators | T0 = 2·π·√(m/k)
+  fr: Période propre d'un pendule élastique
+  ar: الدور الذاتي للنواس المرن
+  en: Natural period of a spring oscillator
+  ex: m = 200 g ; k = 20 N/m ? T0
+  T0 | s | période propre | الدور الذاتي | natural period | 2*pi*sqrt(m/k)
+  m | kg | masse | الكتلة | mass | k*T0^2/(4*pi^2)
+  k | N/m | raideur du ressort | صلابة النابض | spring constant | 4*pi^2*m/T0^2
+
+@ spring_w | oscillators | ω0 = √(k/m)
+  fr: Pulsation propre d'un pendule élastique
+  ar: النبض الذاتي للنواس المرن
+  en: Natural angular frequency of a spring oscillator
+  ex: k = 40 N/m ; m = 100 g ? w0
+  w0 | rad/s | pulsation propre | النبض الذاتي | angular frequency | sqrt(k/m)
+  k | N/m | raideur du ressort | صلابة النابض | spring constant | m*w0^2
+  m | kg | masse | الكتلة | mass | k/w0^2
+
+@ spring_E | oscillators | E = ½·k·Xm²
+  fr: Énergie mécanique d'un pendule élastique
+  ar: الطاقة الميكانيكية للنواس المرن
+  en: Mechanical energy of a spring oscillator
+  ex: k = 50 N/m ; Xm = 4 cm ? E
+  E | J | énergie mécanique | الطاقة الميكانيكية | mechanical energy | k*Xm^2/2
+  Xm | m | amplitude | الوسع | amplitude | sqrt(2*E/k)
+  k | N/m | raideur du ressort | صلابة النابض | spring constant | 2*E/Xm^2
+
+@ elastic_Ep | oscillators | Epe = ½·k·Δl²
+  fr: Énergie potentielle élastique d'un ressort
+  ar: الطاقة الكامنة المرونية لنابض
+  en: Elastic potential energy of a spring
+  ex: k = 50 N/m ; dl = 10 cm ? Epe
+  Epe | J | énergie potentielle élastique | الطاقة الكامنة المرونية | elastic potential energy | k*dl^2/2
+  dl | m | allongement du ressort | استطالة النابض | spring extension | sqrt(2*Epe/k)
+  k | N/m | raideur du ressort | صلابة النابض | spring constant | 2*Epe/dl^2
+
+@ pendulum_T | oscillators | T0 = 2·π·√(l/g)
+  fr: Période d'un pendule simple
+  ar: دور النواس البسيط
+  en: Period of a simple pendulum
+  ex: l = 1 m ? T0
+  T0 | s | période propre | الدور الذاتي | natural period | 2*pi*sqrt(l/g)
+  l | m | longueur du fil | طول الخيط | length | g*T0^2/(4*pi^2)
+  g | m/s^2 | intensité de la pesanteur | شدة الجاذبية | gravity | 4*pi^2*l/T0^2
+
+@ frequency | oscillators | f = 1/T
+  fr: Fréquence et période
+  ar: التواتر والدور
+  en: Frequency and period
+  ex: T = 20 ms ? f
+  f | Hz | fréquence | التواتر | frequency | 1/T
+  T | s | période | الدور | period | 1/f
+
+@ laplace | magnetic | F = I·l·B
+  fr: Force de Laplace (conducteur perpendiculaire à B)
+  ar: قوة لابلاس (موصل عمودي على B)
+  en: Laplace force (conductor perpendicular to B)
+  ex: I = 2 A ; l = 10 cm ; B = 0,5 T ? F
+  F | N | force de laplace | قوة لابلاس | laplace force | I*l*B
+  I | A | intensité du courant | شدة التيار | current | F/(l*B)
+  l | m | longueur du conducteur | طول الموصل | conductor length | F/(I*B)
+  B | T | champ magnétique | الحقل المغناطيسي | magnetic field | F/(I*l)
+
+@ lorentz | magnetic | F = q·v·B
+  fr: Force de Lorentz (v perpendiculaire à B)
+  ar: قوة لورنتز (v عمودي على B)
+  en: Lorentz force (v perpendicular to B)
+  ex: q = 1,6×10^-19 C ; v = 2×10^6 m/s ; B = 0,1 T ? F
+  F | N | force magnétique | القوة المغناطيسية | magnetic force | q*v*B
+  B | T | champ magnétique | الحقل المغناطيسي | magnetic field | F/(q*v)
+  v | m/s | vitesse | السرعة | velocity | F/(q*B)
+
+@ cyclotron_R | magnetic | R = m·v/(q·B)
+  fr: Rayon de la trajectoire d'une particule chargée
+  ar: نصف قطر مسار جسيم مشحون
+  en: Radius of a charged particle's path
+  ex: m = 9,1×10^-31 kg ; v = 2×10^6 m/s ; q = 1,6×10^-19 C ; B = 1 mT ? R
+  R | m | rayon de la trajectoire | نصف قطر المسار | radius | m*v/(q*B)
+  B | T | champ magnétique | الحقل المغناطيسي | magnetic field | m*v/(q*R)
+  v | m/s | vitesse | السرعة | velocity | q*B*R/m
+
+@ rail_emf | induction | e = B·l·v
+  fr: Force électromotrice induite (rails de Laplace)
+  ar: القوة المحركة الكهربائية المحرضة
+  en: Induced emf (moving rod)
+  ex: B = 0,5 T ; l = 10 cm ; v = 2 m/s ? e
+  e | V | f.é.m. induite | ق.م.ك المحرضة | induced emf | B*l*v
+  v | m/s | vitesse | السرعة | velocity | e/(B*l)
+  B | T | champ magnétique | الحقل المغناطيسي | magnetic field | e/(l*v)
+
+@ flux | induction | Φ = N·B·S
+  fr: Flux magnétique (champ perpendiculaire à la surface)
+  ar: التدفق المغناطيسي
+  en: Magnetic flux (field perpendicular to the surface)
+  ex: N = 100 ; B = 0,2 T ; S = 20 cm^2 ? Phi
+  Phi | Wb | flux magnétique | التدفق المغناطيسي | magnetic flux | N*B*S
+  B | T | champ magnétique | الحقل المغناطيسي | magnetic field | Phi/(N*S)
+  S | m^2 | surface | المساحة | area | Phi/(N*B)
+
+@ ohm | electricity | U = R·I
+  fr: Loi d'Ohm
+  ar: قانون أوم
+  en: Ohm's law
+  ex: R = 100 ohm ; I = 50 mA ? U
+  U | V | tension | التوتر | voltage | R*I
+  R | ohm | résistance | المقاومة | resistance | U/I
+  I | A | intensité | الشدة | current | U/R
+
+@ series | electricity | Req = R1 + R2
+  fr: Résistances en série
+  ar: المقاومات على التسلسل
+  en: Resistors in series
+  ex: R1 = 6 ohm ; R2 = 3 ohm ? Req
+  Req | ohm | résistance équivalente | المقاومة المكافئة | equivalent resistance | R1 + R2
+  R1 | ohm | première résistance | المقاومة الأولى | first resistance | Req - R2
+  R2 | ohm | deuxième résistance | المقاومة الثانية | second resistance | Req - R1
+
+@ parallel | electricity | 1/Req = 1/R1 + 1/R2
+  fr: Résistances en parallèle (dérivation)
+  ar: المقاومات على التوازي (التفرع)
+  en: Resistors in parallel
+  ex: R1 = 6 ohm ; R2 = 3 ohm ? Req
+  Req | ohm | résistance équivalente | المقاومة المكافئة | equivalent resistance | R1*R2/(R1 + R2)
+  R1 | ohm | première résistance | المقاومة الأولى | first resistance | Req*R2/(R2 - Req)
+  R2 | ohm | deuxième résistance | المقاومة الثانية | second resistance | Req*R1/(R1 - Req)
+
+@ rc_tau | electricity | τ = R·C
+  fr: Constante de temps d'un dipôle RC
+  ar: ثابت الزمن لثنائي القطب RC
+  en: Time constant of an RC circuit
+  ex: R = 1 kΩ ; C = 10 µF ? tau
+  tau | s | constante de temps | ثابت الزمن | time constant | R*C
+  R | ohm | résistance | المقاومة | resistance | tau/C
+  C | F | capacité | السعة | capacitance | tau/R
+
+@ rl_tau | electricity | τ = L/R
+  fr: Constante de temps d'un dipôle RL
+  ar: ثابت الزمن لثنائي القطب RL
+  en: Time constant of an RL circuit
+  ex: L = 0,1 H ; R = 10 ohm ? tau
+  tau | s | constante de temps | ثابت الزمن | time constant | L/R
+  L | H | inductance | الذاتية | inductance | R*tau
+  R | ohm | résistance | المقاومة | resistance | L/tau
+
+@ capacitor_charge | electricity | uC = E·(1 − e^(−t/τ))
+  fr: Charge d'un condensateur
+  ar: شحن مكثف
+  en: Charging a capacitor
+  ex: E = 12 V ; tau = 10 ms ; t = 10 ms ? uC
+  uC | V | tension aux bornes du condensateur | التوتر بين طرفي المكثف | capacitor voltage | E*(1 - e^(-t/tau))
+  t | s | date | اللحظة | time | -tau*ln(1 - uC/E)
+  E | V | tension du générateur | توتر المولد | supply voltage | uC/(1 - e^(-t/tau))
+
+@ capacitor_Q | electricity | Q = C·U
+  fr: Charge d'un condensateur
+  ar: شحنة مكثف
+  en: Charge of a capacitor
+  ex: C = 10 µF ; U = 12 V ? Q
+  Q | C | charge | الشحنة | charge | C*U
+  C | F | capacité | السعة | capacitance | Q/U
+  U | V | tension | التوتر | voltage | Q/C
+
+@ capacitor_W | electricity | W = ½·C·U²
+  fr: Énergie stockée dans un condensateur
+  ar: الطاقة المخزنة في مكثف
+  en: Energy stored in a capacitor
+  ex: C = 2 µF ; U = 12 V ? W
+  W | J | énergie | الطاقة | energy | C*U^2/2
+  C | F | capacité | السعة | capacitance | 2*W/U^2
+  U | V | tension | التوتر | voltage | sqrt(2*W/C)
+
+@ coil_W | electricity | W = ½·L·I²
+  fr: Énergie stockée dans une bobine
+  ar: الطاقة المخزنة في وشيعة
+  en: Energy stored in a coil
+  ex: L = 0,2 H ; I = 0,5 A ? W
+  W | J | énergie | الطاقة | energy | L*I^2/2
+  L | H | inductance | الذاتية | inductance | 2*W/I^2
+  I | A | intensité | الشدة | current | sqrt(2*W/L)
+
+@ lc_T | electricity | T0 = 2·π·√(L·C)
+  fr: Période propre d'un circuit LC
+  ar: الدور الذاتي لدارة LC
+  en: Natural period of an LC circuit
+  ex: L = 0,1 H ; C = 10 µF ? T0
+  T0 | s | période propre | الدور الذاتي | natural period | 2*pi*sqrt(L*C)
+  L | H | inductance | الذاتية | inductance | T0^2/(4*pi^2*C)
+  C | F | capacité | السعة | capacitance | T0^2/(4*pi^2*L)
+
+@ wavelength | waves | λ = v·T
+  fr: Longueur d'onde
+  ar: طول الموجة
+  en: Wavelength
+  ex: v = 340 m/s ; T = 2 ms ? lambda
+  lambda | m | longueur d'onde | طول الموجة | wavelength | v*T
+  v | m/s | célérité | سرعة الانتشار | wave speed | lambda/T
+  T | s | période | الدور | period | lambda/v
+
+@ wave_f | waves | v = λ·f
+  fr: Célérité, longueur d'onde et fréquence
+  ar: سرعة الانتشار وطول الموجة والتواتر
+  en: Wave speed, wavelength and frequency
+  ex: lambda = 0,5 m ; f = 680 Hz ? v
+  v | m/s | célérité | سرعة الانتشار | wave speed | lambda*f
+  lambda | m | longueur d'onde | طول الموجة | wavelength | v/f
+  f | Hz | fréquence | التواتر | frequency | v/lambda
+
+@ fringe | interference | i = λ·D/a
+  fr: Interfrange (fentes de Young)
+  ar: البعد بين هدبتين (شقا يونغ)
+  en: Fringe spacing (Young's slits)
+  ex: lambda = 600 nm ; D = 1 m ; a = 0,5 mm ? i
+  i | m | interfrange | البعد بين هدبتين | fringe spacing | lambda*D/a
+  lambda | m | longueur d'onde | طول الموجة | wavelength | i*a/D
+  a | m | distance entre les fentes | المسافة بين الشقين | slit separation | lambda*D/i
+  D | m | distance fentes-écran | المسافة بين الشقين والشاشة | slit-screen distance | i*a/lambda
+
+@ photon_E | atom | E = h·c/λ
+  fr: Énergie d'un photon
+  ar: طاقة فوتون
+  en: Energy of a photon
+  ex: lambda = 600 nm ? E
+  E | J | énergie | الطاقة | energy | h*c/lambda
+  lambda | m | longueur d'onde | طول الموجة | wavelength | h*c/E
+
+@ photon_nu | atom | E = h·ν
+  fr: Énergie d'un photon et fréquence
+  ar: طاقة فوتون والتواتر
+  en: Photon energy and frequency
+  ex: nu = 5×10^14 Hz ? E
+  E | J | énergie | الطاقة | energy | h*nu
+  nu | Hz | fréquence | التواتر | frequency | E/h
+
+@ hydrogen | atom | En = −13,6/n² eV
+  fr: Niveaux d'énergie de l'atome d'hydrogène
+  ar: مستويات طاقة ذرة الهيدروجين
+  en: Energy levels of the hydrogen atom
+  ex: n = 3 ? En
+  En | eV | énergie du niveau n | طاقة المستوى n | energy of level n | -13.6/n^2
+  n | 1 | niveau | المستوى | level | sqrt(-13.6/En)
+
+@ photoelectric | photoelectric | Ec = h·ν − W0
+  fr: Effet photoélectrique (Einstein)
+  ar: الظاهرة الكهرضوئية (أينشتاين)
+  en: Photoelectric effect (Einstein)
+  ex: nu = 1×10^15 Hz ; W0 = 2,3 eV ? Ec
+  Ec | J | énergie cinétique max | الطاقة الحركية القصوى | maximum kinetic energy | h*nu - W0
+  W0 | J | travail d'extraction | عمل الاستخراج | work function | h*nu - Ec
+  nu | Hz | fréquence | التواتر | frequency | (Ec + W0)/h
+
+@ threshold | photoelectric | W0 = h·ν0
+  fr: Fréquence seuil
+  ar: تواتر العتبة
+  en: Threshold frequency
+  ex: W0 = 2,3 eV ? nu0
+  W0 | J | travail d'extraction | عمل الاستخراج | work function | h*nu0
+  nu0 | Hz | fréquence seuil | تواتر العتبة | threshold frequency | W0/h
+
+@ decay | nuclear | N = N0·e^(−λ·t)
+  fr: Loi de décroissance radioactive
+  ar: قانون التناقص الإشعاعي
+  en: Radioactive decay law
+  ex: N0 = 1×10^6 ; lambdar = 0,1 s-1 ; t = 10 s ? N
+  N | 1 | nombre de noyaux restants | عدد الأنوية المتبقية | remaining nuclei | N0*e^(-lambdar*t)
+  N0 | 1 | nombre initial de noyaux | العدد الابتدائي للأنوية | initial nuclei | N*e^(lambdar*t)
+  t | s | durée | المدة | time | ln(N0/N)/lambdar
+  lambdar | 1/s | constante radioactive | الثابت الإشعاعي | decay constant | ln(N0/N)/t
+
+@ decay_fraction | nuclear | N/N0 = 2^(−t/t½)
+  fr: Fraction de noyaux restants après une durée t
+  ar: نسبة الأنوية المتبقية بعد مدة t
+  en: Fraction of nuclei left after a time t
+  ex: thalf = 8 jours ; t = 24 jours ? frac
+  frac | 1 | fraction restante | النسبة المتبقية | remaining fraction | 2^(-t/thalf)
+  t | s | durée | المدة | time | thalf*ln(1/frac)/ln(2)
+  thalf | s | demi-vie | عمر النصف | half-life | t*ln(2)/ln(1/frac)
+
+@ half_life | nuclear | t½ = ln 2/λ
+  fr: Demi-vie
+  ar: عمر النصف
+  en: Half-life
+  ex: thalf = 5730 ans ? lambdar
+  thalf | s | demi-vie | عمر النصف | half-life | ln(2)/lambdar
+  lambdar | 1/s | constante radioactive | الثابت الإشعاعي | decay constant | ln(2)/thalf
+
+@ activity | nuclear | A = λ·N
+  fr: Activité d'un échantillon
+  ar: نشاط عينة
+  en: Activity of a sample
+  ex: lambdar = 0,001 s-1 ; N = 1×10^10 ? A
+  A | Bq | activité | النشاط | activity | lambdar*N
+  N | 1 | nombre de noyaux | عدد الأنوية | number of nuclei | A/lambdar
+  lambdar | 1/s | constante radioactive | الثابت الإشعاعي | decay constant | A/N
+
+@ mass_energy | nuclear | E = Δm·c²
+  fr: Équivalence masse-énergie
+  ar: التكافؤ كتلة-طاقة
+  en: Mass-energy equivalence
+  ex: dm = 0,03 u ? E
+  E | J | énergie | الطاقة | energy | dm*c^2
+  dm | kg | défaut de masse | النقص الكتلي | mass defect | E/c^2
+
+@ moles | chemistry | n = m/M
+  fr: Quantité de matière
+  ar: كمية المادة
+  en: Amount of substance
+  ex: m = 9 g ; M = 18 g/mol ? n
+  n | mol | quantité de matière | كمية المادة | amount | m/M
+  m | g | masse | الكتلة | mass | n*M
+  M | g/mol | masse molaire | الكتلة المولية | molar mass | m/n
+
+@ concentration | chemistry | C = n/V
+  fr: Concentration molaire
+  ar: التركيز المولي
+  en: Molar concentration
+  ex: n = 0,02 mol ; V = 200 mL ? C
+  C | mol/L | concentration | التركيز | concentration | n/V
+  n | mol | quantité de matière | كمية المادة | amount | C*V
+  V | L | volume | الحجم | volume | n/C
+
+@ ph | acids | pH = −log[H3O+]
+  fr: pH d'une solution
+  ar: pH محلول
+  en: pH of a solution
+  ex: H3O = 0,001 mol/L ? pH
+  pH | 1 | pH | pH | pH | -log(H3O)
+  H3O | mol/L | concentration en ions H3O+ | تركيز شوارد H3O+ | H3O+ concentration | 10^(-pH)
+
+@ strong_acid | acids | pH = −log(Ca)
+  fr: pH d'un acide fort
+  ar: pH حمض قوي
+  en: pH of a strong acid
+  ex: Ca = 0,01 mol/L ? pH
+  pH | 1 | pH | pH | pH | -log(Ca)
+  Ca | mol/L | concentration de l'acide | تركيز الحمض | acid concentration | 10^(-pH)
+
+@ strong_base | acids | pH = 14 + log(Cb)
+  fr: pH d'une base forte
+  ar: pH أساس قوي
+  en: pH of a strong base
+  ex: Cb = 0,01 mol/L ? pH
+  pH | 1 | pH | pH | pH | 14 + log(Cb)
+  Cb | mol/L | concentration de la base | تركيز الأساس | base concentration | 10^(pH - 14)
+
+@ henderson | acids | pH = pKa + log([A−]/[AH])
+  fr: pH et pKa d'un couple acide/base
+  ar: pH و pKa لثنائية حمض/أساس
+  en: pH and pKa of an acid/base pair
+  ex: pKa = 4,8 ; Ab = 0,2 mol/L ; AH = 0,1 mol/L ? pH
+  pH | 1 | pH | pH | pH | pKa + log(Ab/AH)
+  pKa | 1 | pKa | pKa | pKa | pH - log(Ab/AH)
+
+@ weak_acid | acids | pH = ½(pKa − log Ca)
+  fr: pH d'un acide faible peu dissocié
+  ar: pH حمض ضعيف قليل التفكك
+  en: pH of a weakly dissociated weak acid
+  ex: Ca = 0,01 mol/L ; pKa = 4,8 ? pH
+  pH | 1 | pH | pH | pH | (pKa - log(Ca))/2
+  pKa | 1 | pKa | pKa | pKa | 2*pH + log(Ca)
+  Ca | mol/L | concentration de l'acide | تركيز الحمض | acid concentration | 10^(pKa - 2*pH)
+
+@ half_equivalence | acids | pKa = pH à la demi-équivalence
+  fr: pKa lu à la demi-équivalence d'un dosage
+  ar: pKa عند نصف التكافؤ في معايرة
+  en: pKa read at the half-equivalence point
+  ex: pH = 4,8 ? pKa
+  pKa | 1 | pKa | pKa | pKa | pH
+  pH | 1 | pH | pH | pH | pKa
+
+@ ka | acids | pKa = −log Ka
+  fr: Constante d'acidité Ka et pKa
+  ar: ثابتة الحموضة Ka و pKa
+  en: Acidity constant Ka and pKa
+  ex: pKa = 4,75 ? Ka
+  Ka | 1 | constante d'acidité | ثابتة الحموضة | acidity constant | 10^(-pKa)
+  pKa | 1 | pKa | pKa | pKa | -log(Ka)
+
+@ dilution | acids | C1·V1 = C2·V2
+  fr: Dilution d'une solution
+  ar: تخفيف محلول
+  en: Dilution of a solution
+  ex: C1 = 0,1 mol/L ; V1 = 10 mL ; V2 = 100 mL ? C2
+  C2 | mol/L | concentration après dilution | التركيز بعد التخفيف | concentration after dilution | C1*V1/V2
+  C1 | mol/L | concentration initiale | التركيز الابتدائي | initial concentration | C2*V2/V1
+  V2 | L | volume final | الحجم النهائي | final volume | C1*V1/C2
+  V1 | L | volume prélevé | الحجم المأخوذ | volume taken | C2*V2/C1
+
+@ titration | acids | Ca·Va = Cb·VbE
+  fr: Équivalence d'un dosage acido-basique
+  ar: التكافؤ في معايرة حمض-أساس
+  en: Equivalence of an acid-base titration
+  ex: Ca = 0,1 mol/L ; Va = 20 mL ; Cb = 0,05 mol/L ? VbE
+  Ca | mol/L | concentration de l'acide | تركيز الحمض | acid concentration | Cb*VbE/Va
+  Va | L | volume d'acide | حجم الحمض | acid volume | Cb*VbE/Ca
+  Cb | mol/L | concentration de la base | تركيز الأساس | base concentration | Ca*Va/VbE
+  VbE | L | volume de base à l'équivalence | حجم الأساس عند التكافؤ | base volume at equivalence | Ca*Va/Cb
+
+@ yield | organic | r = n_exp/n_th
+  fr: Rendement d'une réaction
+  ar: مردود تفاعل
+  en: Yield of a reaction
+  ex: nexp = 0,15 mol ; nth = 0,2 mol ? r
+  r | 1 | rendement | المردود | yield | nexp/nth
+  nexp | mol | quantité obtenue | الكمية المحصلة | amount obtained | r*nth
+  nth | mol | quantité théorique | الكمية النظرية | theoretical amount | nexp/r
+
+
+@ power | electricity | P = U·I
+  fr: Puissance électrique
+  ar: الاستطاعة الكهربائية
+  en: Electric power
+  ex: U = 12 V ; I = 2 A ? Pe
+  Pe | W | puissance | الاستطاعة | power | U*I
+  U | V | tension | التوتر | voltage | Pe/I
+  I | A | intensité | الشدة | current | Pe/U

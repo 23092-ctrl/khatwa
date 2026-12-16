@@ -1,0 +1,10 @@
+[package]
+name = "khatwa"
+version = "0.1.0"
+edition = "2024"
+description = "Finds the first wrong step in a student's solution and names the misconception."
+license = "MIT"
+
+[dependencies]
+mathe = { path = "../mathe" }
+tutor = { path = "../tutor" }

@@ -1,0 +1,12 @@
+[package]
+name = "web"
+version = "0.1.0"
+edition = "2024"
+description = "KHATWA compiled to WebAssembly: a C ABI with JSON in and out."
+license = "MIT"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+khatwa = { path = "../khatwa" }
