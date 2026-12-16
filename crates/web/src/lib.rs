@@ -131,10 +131,17 @@ pub fn analyze_json(text: &str, lang: u32) -> String {
         hints = format!("[{}]", (1..=3).map(|k| esc(&hint(shown, k, lang, before))).collect::<Vec<_>>().join(","));
     }
     let opt = |o: Option<String>| o.map(|s| esc(&s)).unwrap_or_else(|| "null".into());
+    let list = |v: &[String]| format!("[{}]", v.iter().map(|x| esc(x)).collect::<Vec<_>>().join(","));
+    let fin = r
+        .final_check
+        .as_ref()
+        .map(|f| format!("{{\"correct\":{},\"missing\":{},\"extra\":{}}}", list(&f.correct), list(&f.missing), list(&f.extra)))
+        .unwrap_or_else(|| "null".into());
     format!(
-        "{{\"lines\":[{}],\"first_wrong\":{},\"final_ok\":{},\"mistake\":{mistake},\"hints\":{hints},\"correction\":{}}}",
+        "{{\"lines\":[{}],\"first_wrong\":{},\"later_errors\":[{}],\"final_ok\":{},\"final\":{fin},\"mistake\":{mistake},\"hints\":{hints},\"correction\":{}}}",
         lines.join(","),
         r.first_wrong.map(|w| w.to_string()).unwrap_or_else(|| "null".into()),
+        r.later_errors.iter().map(|i| i.to_string()).collect::<Vec<_>>().join(","),
         r.final_ok.map(|b| b.to_string()).unwrap_or_else(|| "null".into()),
         opt(r.correction)
     )
@@ -150,6 +157,7 @@ mod tests {
         assert!(j.starts_with("{\"lines\":["), "{j}");
         assert!(j.contains("\"first_wrong\":1"), "{j}");
         assert!(j.contains("\"final_ok\":false"), "{j}");
+        assert!(j.contains("\"later_errors\":[]") && j.contains("\"extra\":[\"4\"]") && j.contains("\"missing\":[\"16/3\"]"), "{j}");
         assert!(j.contains("\"correction\":\"3x - 6 = 10\""), "{j}");
         // Proved by replaying the misconception, with no model loaded.
         assert!(j.contains("\"verified\":true") && j.contains("\"label\":\"distrib_first\""), "{j}");

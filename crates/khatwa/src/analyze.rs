@@ -2,9 +2,9 @@
 //! correctly from it, whether the final answer solves the original problem, and an
 //! engine-computed corrected line for the first wrong step.
 
-use crate::check::{Ctx, Verdict, check_step};
+use crate::check::{Ctx, Verdict, Warn, check_step, constant_value, holds_at, real_solutions};
 use crate::line::{Line, classify, normalize};
-use mathe::expr::{Arena, C, Id};
+use mathe::expr::{Arena, Id};
 use mathe::parse::parse;
 use mathe::print::text;
 use mathe::rat::Rat;
@@ -22,10 +22,54 @@ pub struct LineReport {
 pub struct Analysis {
     pub lines: Vec<LineReport>,
     pub first_wrong: Option<usize>,
-    /// The last line is `x = value`: does that value solve the first equation?
+    /// The last line gives the answer (`x = 4`, `x = 2 or x = -2`, `S = {…}`): does it give
+    /// exactly the solutions of the first equation?
     pub final_ok: Option<bool>,
+    /// Details of that check, when the last line is an answer to a first equation.
+    pub final_check: Option<FinalCheck>,
+    /// Wrong lines after the first one that are wrong relative to the line just before them:
+    /// independent mistakes, not consequences of the first.
+    pub later_errors: Vec<usize>,
     /// What the first wrong line should have been, computed from the line before it.
     pub correction: Option<String>,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct FinalCheck {
+    /// Values given that solve the original equation.
+    pub correct: Vec<String>,
+    /// Solutions of the original equation the answer does not give.
+    pub missing: Vec<String>,
+    /// Values given that do not solve it.
+    pub extra: Vec<String>,
+}
+
+/// The values of an answer line: `x = 2`, `x = 2 or x = -2` (also `ou`, `أو`), `x = ±2`,
+/// `S = {2 ; -2}`, `S = ∅`. `None` when the line is not an answer.
+pub fn answer_values(raw: &str) -> Option<Vec<String>> {
+    let t = raw.trim();
+    let set = t.strip_prefix('S').map(str::trim_start).and_then(|r| r.strip_prefix('=')).map(str::trim);
+    if let Some(set) = set {
+        if set == "∅" || set.replace(' ', "") == "{}" {
+            return Some(vec![]);
+        }
+        let inner = set.strip_prefix('{')?.strip_suffix('}')?;
+        // `;` separates values (a comma can be a decimal comma); `, ` with a space also does.
+        let parts: Vec<String> = inner.split(';').flat_map(|p| p.split(", ")).map(normalize).filter(|p| !p.is_empty()).collect();
+        return parts.iter().all(|p| constant_value(p).is_some()).then_some(parts);
+    }
+    let n = normalize(t);
+    let mut out = vec![];
+    for part in n.split("or").flat_map(|p| p.split("ou")).flat_map(|p| p.split("أو")) {
+        let v = part.strip_prefix("x=")?;
+        if let Some(m) = v.strip_prefix('±') {
+            out.push(m.to_string());
+            out.push(format!("-{m}"));
+        } else {
+            out.push(v.to_string());
+        }
+    }
+    (!out.is_empty() && out.iter().all(|v| constant_value(v).is_some())).then_some(out)
 }
 
 fn kind(l: &Line) -> &'static str {
@@ -42,6 +86,9 @@ fn kind(l: &Line) -> &'static str {
 
 pub fn analyze(lines: &[&str]) -> Analysis {
     let parsed: Vec<Line> = lines.iter().map(|s| classify(s)).collect();
+    // Answers with several values (or a set) are not equations: they are checked by solutions.
+    let answers: Vec<Option<Vec<String>>> =
+        lines.iter().zip(&parsed).map(|(s, l)| if matches!(l, Line::Equation { .. }) { None } else { answer_values(s) }).collect();
     let mut reports = Vec::with_capacity(parsed.len());
     let mut ctx = Ctx::default();
     let mut prev: Option<usize> = None;
@@ -49,6 +96,10 @@ pub fn analyze(lines: &[&str]) -> Analysis {
     let mut ctx_at_wrong = Ctx::default();
     for (i, cur) in parsed.iter().enumerate() {
         let verdict = match (cur, prev) {
+            (_, Some(p)) if answers[i].is_some() => match &parsed[p] {
+                Line::Equation { lhs, rhs } => answer_verdict(lhs, rhs, answers[i].as_deref().unwrap_or(&[])),
+                _ => Verdict::CantCheck,
+            },
             (Line::Blank, _) => Verdict::Start,
             (Line::Unreadable { .. }, _) => Verdict::CantCheck,
             (Line::Deriv { .. }, _) => check_step(&Line::Blank, cur, &ctx),
@@ -66,40 +117,62 @@ pub fn analyze(lines: &[&str]) -> Analysis {
         if !matches!(cur, Line::Blank) {
             prev = Some(i);
         }
-        reports.push(LineReport { kind: kind(cur), verdict, carried });
+        let k = if answers[i].is_some() { "answer" } else { kind(cur) };
+        reports.push(LineReport { kind: k, verdict, carried });
     }
     let correction = first_wrong.and_then(|w| {
         let p = (0..w).rev().find(|&j| !matches!(parsed[j], Line::Blank))?;
         correct_line(&parsed[p], &parsed[w], &ctx_at_wrong)
     });
-    Analysis { final_ok: final_ok(&parsed), lines: reports, first_wrong, correction }
+    let later_errors = first_wrong
+        .map(|w| reports.iter().enumerate().skip(w + 1).filter(|(_, r)| r.verdict == Verdict::Invalid).map(|(i, _)| i).collect())
+        .unwrap_or_default();
+    let final_check = final_check(lines, &parsed, &answers);
+    let final_ok = final_check.as_ref().map(|f| f.missing.is_empty() && f.extra.is_empty());
+    Analysis { final_ok, final_check, later_errors, lines: reports, first_wrong, correction }
 }
 
-fn final_ok(parsed: &[Line]) -> Option<bool> {
-    let (ol, or) = parsed.iter().find_map(|l| match l {
-        Line::Equation { lhs, rhs } => Some((lhs, rhs)),
-        _ => None,
-    })?;
-    let (lhs, rhs) = parsed.iter().rev().find(|l| !matches!(l, Line::Blank)).and_then(|l| match l {
-        Line::Equation { lhs, rhs } => Some((lhs, rhs)),
-        _ => None,
-    })?;
-    if (lhs, rhs) == (ol, or) {
+/// An answer line against the equation just before it: the same solutions, or not.
+fn answer_verdict(lhs: &str, rhs: &str, values: &[String]) -> Verdict {
+    let Some(sols) = real_solutions(lhs, rhs) else { return Verdict::CantCheck };
+    let given: Vec<f64> = values.iter().filter_map(|v| constant_value(v)).collect();
+    let near = |a: f64, b: f64| (a - b).abs() <= 1e-6 * (1.0 + a.abs());
+    let all_given_solve = given.iter().all(|&g| holds_at(lhs, rhs, g));
+    let all_found = sols.iter().all(|(s, _)| given.iter().any(|&g| near(g, *s)));
+    match (all_given_solve, all_found) {
+        (true, true) => Verdict::Valid,
+        (true, false) => Verdict::ValidWarning(Warn::LostSolutions),
+        _ => Verdict::Invalid,
+    }
+}
+
+/// The last line as an answer to the first equation of the solution.
+fn final_check(lines: &[&str], parsed: &[Line], answers: &[Option<Vec<String>>]) -> Option<FinalCheck> {
+    let first = parsed.iter().position(|l| matches!(l, Line::Equation { .. }))?;
+    let Line::Equation { lhs, rhs } = &parsed[first] else { return None };
+    let last = (0..parsed.len()).rev().find(|&i| !matches!(parsed[i], Line::Blank))?;
+    if last == first {
         return None;
     }
-    let value = match (lhs.as_str(), rhs.as_str()) {
-        ("x", v) | (v, "x") => v,
+    let values = match (&answers[last], &parsed[last]) {
+        (Some(v), _) => v.clone(),
+        (None, Line::Equation { .. }) => answer_values(lines[last])?,
         _ => return None,
     };
-    let mut a = Arena::new();
-    let v = parse(&mut a, value).ok()?;
-    if a.has_x(v) {
-        return None;
-    }
-    let (l, r) = (parse(&mut a, ol).ok()?, parse(&mut a, or).ok()?);
-    let z = a.eval(v, C::re(0.0));
-    let (u, w) = (a.eval(l, z), a.eval(r, z));
-    Some(u.sub(w).abs() <= 1e-9 * (1.0 + u.abs() + w.abs()))
+    let given: Vec<(f64, String)> = values.iter().filter_map(|v| constant_value(v).map(|x| (x, v.clone()))).collect();
+    let (correct, extra): (Vec<_>, Vec<_>) = given.iter().partition(|(x, _)| holds_at(lhs, rhs, *x));
+    let near = |a: f64, b: f64| (a - b).abs() <= 1e-6 * (1.0 + a.abs());
+    let missing = real_solutions(lhs, rhs)
+        .unwrap_or_default()
+        .into_iter()
+        .filter(|(s, _)| !given.iter().any(|(g, _)| near(*g, *s)))
+        .map(|(_, t)| t)
+        .collect();
+    Some(FinalCheck {
+        correct: correct.into_iter().map(|(_, t)| t.clone()).collect(),
+        missing,
+        extra: extra.into_iter().map(|(_, t)| t.clone()).collect(),
+    })
 }
 
 fn print_eq(a: &Arena, l: Id, r: Id) -> String {
@@ -235,6 +308,30 @@ mod tests {
         assert_eq!(r.first_wrong, Some(1));
         let c = r.correction.unwrap();
         assert!(c.starts_with("f'(x) = "), "{c}");
+    }
+
+    #[test]
+    fn analyze_final_answer_forms() {
+        let r = analyze(&["x^2=4", "x=2"]);
+        assert_eq!(r.final_ok, Some(false));
+        assert_eq!(r.final_check.unwrap().missing, vec!["-2".to_string()]);
+        let r = analyze(&["x^2=4", "x=2 or x=-2"]);
+        assert_eq!((r.final_ok, r.lines[1].kind, r.lines[1].verdict), (Some(true), "answer", Verdict::Valid));
+        assert_eq!(analyze(&["x^2=4", "x=±2"]).final_ok, Some(true));
+        assert_eq!(analyze(&["x^2-5x+6=0", "S={2;3}"]).final_ok, Some(true));
+        assert_eq!(analyze(&["x^2+1=0", "S=∅"]).final_ok, Some(true));
+        let r = analyze(&["x^2=4", "x=2 ou x=3"]);
+        assert_eq!((r.final_ok, r.lines[1].verdict), (Some(false), Verdict::Invalid));
+        assert_eq!(r.final_check.unwrap().extra, vec!["3".to_string()]);
+    }
+
+    #[test]
+    fn analyze_independent_later_mistakes() {
+        let r = analyze(&["3x+1=7", "3x=6", "x=3", "x=4"]);
+        assert_eq!((r.first_wrong, r.later_errors.clone()), (Some(2), vec![3]));
+        // Two mistakes that cancel: right final answer, wrong reasoning.
+        let r = analyze(&["2(x+1)=8", "2x+1=8", "2x=7", "x=3"]);
+        assert_eq!((r.first_wrong, r.later_errors.clone(), r.final_ok), (Some(1), vec![3], Some(true)));
     }
 
     #[test]

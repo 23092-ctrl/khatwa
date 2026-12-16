@@ -273,3 +273,7 @@ button:focus-visible, select:focus-visible { outline: 3px solid var(--carried); 
   margin-inline-end: 6px;
 }
 .tag.ok { border-color: var(--ok); color: var(--ok); }
+
+/* A later, independent mistake: marked, but quieter than the first one. */
+.row.invalid.later { background: transparent; }
+.row.invalid.later .mark { background: transparent; color: var(--pen); border: 2px solid var(--pen); }

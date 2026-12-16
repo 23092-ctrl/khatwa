@@ -119,10 +119,12 @@ function markRows(r) {
   r.lines.forEach((l, i) => {
     const row = rows[i];
     if (!row) return;
-    const cls = l.carried ? "carried" : l.kind === "blank" ? "" : l.verdict;
+    const later = r.later_errors?.includes(i);
+    const cls = later ? "invalid later" : l.carried ? "carried" : l.kind === "blank" ? "" : l.verdict;
     row.className = `row ${cls}`;
-    row.querySelector(".mark").setAttribute("aria-label", t().statuses[cls] || "");
-    row.querySelector(".mark").title = t().statuses[cls] || "";
+    const label = t().statuses[later ? "later" : cls] || "";
+    row.querySelector(".mark").setAttribute("aria-label", label);
+    row.querySelector(".mark").title = label;
   });
 }
 
@@ -145,11 +147,17 @@ function showResult(r) {
     parts.push(s.firstWrong(r.first_wrong + 1));
     const carried = r.lines.map((l, i) => (l.carried ? i + 1 : 0)).filter(Boolean);
     if (carried.length) parts.push(s.carried(carried[0], carried[carried.length - 1]));
+    if (r.later_errors?.length) parts.push(s.later(r.later_errors.map((i) => i + 1)));
+    if (r.final_ok === true) parts.push(s.lucky);
+  } else if (r.final_ok === false) {
+    parts.push(s.finalWrong);
   } else {
     parts.push(s.allGood);
     if (r.final_ok === true) parts.push(s.finalOk);
   }
-  if (!bad && r.final_ok === false) parts.push(s.finalWrong);
+  const minus = (v) => v.map((x) => x.replace(/-/g, "−"));
+  if (r.final?.missing.length) parts.push(s.missing(minus(r.final.missing)));
+  if (r.final?.extra.length && !bad) parts.push(s.extra(minus(r.final.extra)));
   if (r.lines.some((l) => l.verdict === "cant_check")) parts.push(s.cantCheck);
   const warn = r.lines.find((l) => l.verdict === "warning");
   if (warn) parts.push(warn.warn === "lost" ? s.warnLost : s.warnGained);

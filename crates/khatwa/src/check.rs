@@ -235,7 +235,7 @@ fn polys(p: (&str, &str), q: (&str, &str)) -> Option<(Vec<Rat>, Vec<Rat>)> {
     Some((a.to_poly(d1)?, a.to_poly(d2)?))
 }
 
-fn same_equation(p: (&str, &str), q: (&str, &str)) -> Verdict {
+fn same_solutions(p: (&str, &str), q: (&str, &str)) -> Verdict {
     if proportional(p, q) {
         return Verdict::Valid;
     }
@@ -269,6 +269,22 @@ fn same_equation(p: (&str, &str), q: (&str, &str)) -> Verdict {
     }
 }
 
+/// Real solutions of `q` where `p` is undefined: (x² − 1)/(x − 1) = 2 → x + 1 = 2 lets x = 1 in.
+fn outside_domain(p: (&str, &str), q: (&str, &str)) -> bool {
+    let Some(Sols::Set(roots)) = solutions(q.0, q.1) else { return false };
+    let mut a = Arena::new();
+    let (Ok(l), Ok(r)) = (parse(&mut a, p.0), parse(&mut a, p.1)) else { return false };
+    roots.iter().filter(|z| z.1.abs() <= 1e-9).any(|&(x, _)| real_at(&a, l, x).is_none() || real_at(&a, r, x).is_none())
+}
+
+/// Same solutions, and no solution of the new line outside the old line's domain.
+fn same_equation(p: (&str, &str), q: (&str, &str)) -> Verdict {
+    match same_solutions(p, q) {
+        Verdict::Valid if outside_domain(p, q) => Verdict::ValidWarning(Warn::GainedSolutions),
+        v => v,
+    }
+}
+
 fn derivative_ok(f: &str, d: &str) -> Verdict {
     let mut a = Arena::new();
     let (Ok(f), Ok(d)) = (parse(&mut a, f), parse(&mut a, d)) else { return Verdict::CantCheck };
@@ -287,6 +303,36 @@ fn derivative_ok(f: &str, d: &str) -> Verdict {
         tested += 1;
     }
     if tested >= 2 { Verdict::Valid } else { Verdict::CantCheck }
+}
+
+/// Real solutions of `lhs = rhs`, each with its exact text when the engine solves it
+/// (`16/3`, `-2`), else a decimal. `None` when every number is a solution or they are unknown.
+pub fn real_solutions(lhs: &str, rhs: &str) -> Option<Vec<(f64, String)>> {
+    let mut a = Arena::new();
+    let (l, r) = (parse(&mut a, lhs).ok()?, parse(&mut a, rhs).ok()?);
+    let d = a.sub(l, r);
+    if a.to_poly(d).is_some() {
+        return match solve(&mut a, l, r, Field::R, &mut Vec::new()).ok()? {
+            Roots::All => None,
+            Roots::Some(rs) => Some(rs.iter().filter_map(|&z| real_at(&a, z, 0.0).map(|v| (v, mathe::print::text(&a, z)))).collect()),
+        };
+    }
+    numeric_roots(&a, d).map(|v| v.into_iter().map(|x| (x, format!("{:.4}", x).trim_end_matches('0').trim_end_matches('.').to_string())).collect())
+}
+
+/// The value of an expression with no unknown, when it is a real number.
+pub fn constant_value(e: &str) -> Option<f64> {
+    let mut a = Arena::new();
+    let id = parse(&mut a, e).ok()?;
+    if a.has_x(id) {
+        return None;
+    }
+    real_at(&a, id, 0.0)
+}
+
+/// `lhs = rhs` holds at x (a real number).
+pub fn holds_at(lhs: &str, rhs: &str, x: f64) -> bool {
+    satisfies((lhs, rhs), (x, 0.0))
 }
 
 /// The two expressions are equal (used to test a replayed mistake against the student's line).
@@ -348,6 +394,10 @@ mod tests {
         assert_eq!(step("x^2-5x+6=0", "(x+2)(x-3)=0"), Verdict::Invalid);
         assert_eq!(step("(x-4)^2=0", "x^2-16=0"), Verdict::Invalid);
         assert_eq!(step("(x+1)^2=x^2+5", "x^2+1=x^2+5"), Verdict::Invalid);
+        // Domain: the new line has a solution where the old one is undefined.
+        assert_eq!(step("(x^2-1)/(x-1)=2", "x+1=2"), Verdict::ValidWarning(Warn::GainedSolutions));
+        assert_eq!(step("(x^2-1)/(x-1)=3", "x+1=3"), Verdict::Valid);
+        assert_eq!(step("ln(x)+ln(x-1)=ln(2)", "ln(x^2-x)=ln(2)"), Verdict::ValidWarning(Warn::GainedSolutions));
     }
 
     #[test]
