@@ -186,19 +186,21 @@ fn cancel_term(t: &T) -> Vec<T> {
 
 // ---- Equation rules: terms moved across the equals sign, or a side divided in part. ----
 
-/// Terms moved across `=`, at least one without changing its sign.
-fn sign_move(l: &[T], r: &[T]) -> Vec<(T, T)> {
+/// Terms moved across `=`, at least one without changing its sign. Each candidate comes with
+/// the set of wrongly moved terms: correct moves never change the equation, so whether a
+/// candidate reproduces the student's line depends only on that set.
+fn sign_move(l: &[T], r: &[T]) -> Vec<(u32, T, T)> {
     let all: Vec<(bool, T)> = l.iter().map(|t| (true, t.clone())).chain(r.iter().map(|t| (false, t.clone()))).collect();
-    if all.len() > 7 {
+    if all.len() > 8 {
         return vec![];
     }
     let mut out = vec![];
     let n = all.len();
     // Each term: 0 stays, 1 moves with its sign changed (right), 2 moves keeping its sign (wrong).
     for code in 0..3usize.pow(n as u32) {
-        let (mut c, mut wrong) = (code, false);
+        let (mut c, mut wrong, mut mask) = (code, false, 0u32);
         let (mut nl, mut nr) = (vec![], vec![]);
-        for (left, t) in &all {
+        for (k, (left, t)) in all.iter().enumerate() {
             let m = c % 3;
             c /= 3;
             let moved = match m {
@@ -209,13 +211,14 @@ fn sign_move(l: &[T], r: &[T]) -> Vec<(T, T)> {
                 1 => neg(t.clone()),
                 _ => {
                     wrong = true;
+                    mask |= 1 << k;
                     t.clone()
                 }
             };
             if *left { nr.push(moved) } else { nl.push(moved) }
         }
         if wrong {
-            out.push((sum(nl), sum(nr)));
+            out.push((mask, sum(nl), sum(nr)));
         }
     }
     out
@@ -387,31 +390,48 @@ pub fn diagnose(before: &str, after: &str) -> Option<(Label, String)> {
             let matching = |cand: &[T], mine: &[T]| {
                 cand.iter().filter(|c| mine.iter().any(|m| equal_exprs(&print(c), &print(m)))).count()
             };
-            let mut hits: Vec<(usize, usize, usize, Label, String)> = vec![];
-            let mut consider = |order: usize, label: Label, nl: &T, nr: &T| {
-                let (x, y) = (print(nl), print(nr));
-                if equal_equations((&x, &y), (l2, r2)) {
-                    let (cl, cr) = (terms(nl), terms(nr));
-                    let gap = student.0.len().abs_diff(cl.len()) + student.1.len().abs_diff(cr.len());
-                    let miss = (cl.len() + cr.len()) - (matching(&cl, &student.0) + matching(&cr, &student.1));
-                    hits.push((gap, miss, order, label, format!("{x}={y}")));
-                }
-            };
+            // Shape first (cheap); the term-by-term comparison only for the best-shaped hits.
+            let mut hits: Vec<(usize, usize, Label, T, T)> = vec![];
+            let shape = |nl: &T, nr: &T| student.0.len().abs_diff(terms(nl).len()) + student.1.len().abs_diff(terms(nr).len());
             for (order, (label, rule)) in expr_rules.iter().enumerate() {
                 for nl in rewrite_one(&pl, rule) {
-                    consider(order, *label, &nl, &pr);
+                    if equal_equations((&print(&nl), &print(&pr)), (l2, r2)) {
+                        hits.push((shape(&nl, &pr), order, *label, nl, pr.clone()));
+                    }
                 }
                 for nr in rewrite_one(&pr, rule) {
-                    consider(order, *label, &pl, &nr);
+                    if equal_equations((&print(&pl), &print(&nr)), (l2, r2)) {
+                        hits.push((shape(&pl, &nr), order, *label, pl.clone(), nr));
+                    }
                 }
             }
             let (tl, tr) = (terms(&pl), terms(&pr));
-            for (order, label, cands) in [(10, Label::SignMove, sign_move(&tl, &tr)), (11, Label::DivideOneTerm, divide_one_term(&tl, &tr))] {
-                for (nl, nr) in cands {
-                    consider(order, label, &nl, &nr);
+            let mut seen = std::collections::HashMap::new();
+            for (mask, nl, nr) in sign_move(&tl, &tr) {
+                let ok = *seen.entry(mask).or_insert_with(|| equal_equations((&print(&nl), &print(&nr)), (l2, r2)));
+                if ok {
+                    hits.push((shape(&nl, &nr), 10, Label::SignMove, nl, nr));
                 }
             }
-            hits.into_iter().min_by_key(|h| (h.0, h.1, h.2)).map(|h| (h.3, h.4))
+            for (nl, nr) in divide_one_term(&tl, &tr) {
+                if equal_equations((&print(&nl), &print(&nr)), (l2, r2)) {
+                    hits.push((shape(&nl, &nr), 11, Label::DivideOneTerm, nl, nr));
+                }
+            }
+            // No `?` here: that would return from diagnose and skip the arithmetic-slip check.
+            let best = hits.iter().map(|h| h.0).min().unwrap_or(0);
+            let mut scored: Vec<(usize, usize, Label, String)> = hits
+                .into_iter()
+                .filter(|h| h.0 == best)
+                .take(200)
+                .map(|(_, order, label, nl, nr)| {
+                    let (cl, cr) = (terms(&nl), terms(&nr));
+                    let miss = (cl.len() + cr.len()) - (matching(&cl, &student.0) + matching(&cr, &student.1));
+                    (miss, order, label, format!("{}={}", print(&nl), print(&nr)))
+                })
+                .collect();
+            scored.sort_by_key(|h| (h.0, h.1));
+            scored.into_iter().next().map(|h| (h.2, h.3))
         }
         (Line::Expr { expr } | Line::Continue { expr } | Line::FunDef { expr, .. }, Line::Continue { expr: e2 }) => {
             let p = parse(expr)?;
@@ -485,5 +505,18 @@ mod tests {
     fn diagnose_arith_slip_and_unknown() {
         assert_eq!(label("4x=28", "x=6"), Some(Label::ArithSlip));
         assert_eq!(label("x^2=9", "x=9"), None);
+    }
+}
+
+#[cfg(test)]
+mod speed {
+    use super::*;
+
+    #[test]
+    fn diagnose_long_non_polynomial_equation_is_fast() {
+        let t = std::time::Instant::now();
+        let _ = diagnose("ln(x)+2+x+3=5+x+1", "ln(x)=7");
+        let _ = diagnose("e^(2x)+3x+1=4x+e+2", "2x+3x=4x+e");
+        assert!(t.elapsed().as_millis() < 1500, "{:?}", t.elapsed());
     }
 }

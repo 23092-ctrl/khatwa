@@ -294,9 +294,14 @@ pub fn equal_exprs(p: &str, q: &str) -> bool {
     same_expr(p, q) == Verdict::Valid
 }
 
-/// The two equations have the same solutions.
+/// The two equations have the same solutions. Fast enough to run on thousands of replayed
+/// candidates: exact solution sets for polynomial equations, otherwise only "the same equation
+/// multiplied through" (no numeric root search).
 pub fn equal_equations(p: (&str, &str), q: (&str, &str)) -> bool {
-    same_equation(p, q) == Verdict::Valid
+    if proportional(p, q) {
+        return true;
+    }
+    polys(p, q).is_some() && same_equation(p, q) == Verdict::Valid
 }
 
 pub fn check_step(prev: &Line, cur: &Line, ctx: &Ctx) -> Verdict {
