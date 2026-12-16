@@ -141,6 +141,25 @@ cargo build --release -p khatwa --example predict && python3 eval_mc.py
 | `web/` | The app: HTML, CSS, JS, service worker for offline use |
 | `training/` | Model training, evaluation, hand-written and blind test sets |
 
+## Related work
+
+- **Buggy rules (mal-rules)** come from intelligent tutoring research: BUGGY and DEBUGGY for
+  subtraction in the 1970s–80s, and model-tracing tutors since. KHATWA's contribution is to run
+  them through an **exact engine** that proves each replay, next to a trained model that gives a
+  labelled second opinion, all **offline in the browser**.
+- **Step checkers** such as CheckMySteps, and **LLM-based mistake finders**, also look for the
+  first wrong step. An LLM judging a step can itself be wrong; in KHATWA, correctness is never
+  left to a model.
+- **Misstep**, another SLAY HACKS 2026 entry, also finds the first step that changes the
+  solutions and applies mal-rules. KHATWA was designed independently. It differs in:
+  - its own trained model, with Verified/Likely labelling;
+  - an exact engine that also covers expressions and derivatives;
+  - offline WebAssembly;
+  - English, French and Arabic;
+  - three-level hints that hold back the answer;
+  - the steps after a mistake marked as correct from it;
+  - a blind evaluation.
+
 ## Limits
 
 - Typed input only (no photo or handwriting). One unknown, `x`.
