@@ -52,6 +52,40 @@ def stats(ps, th):
     }
 
 
+def per_class(ps, key):
+    """Precision, recall and F1 per label for one predictor (`key` gives its label or None)."""
+    rows = {}
+    for l in LABELS:
+        tp = sum(1 for p in ps if key(p) == l and p["true"] == l)
+        fp = sum(1 for p in ps if key(p) == l and p["true"] != l)
+        fn = sum(1 for p in ps if p["true"] == l and key(p) != l)
+        prec = tp / (tp + fp) if tp + fp else None
+        rec = tp / (tp + fn) if tp + fn else None
+        f1 = 2 * prec * rec / (prec + rec) if prec and rec else (0.0 if (tp + fp + fn) else None)
+        rows[l] = (prec, rec, f1, tp + fn)
+    f1s = [r[2] for r in rows.values() if r[2] is not None and r[3] > 0]
+    return rows, (sum(f1s) / len(f1s) if f1s else 0.0)
+
+
+def calibration(ps, bins=5):
+    """Expected calibration error of the model's top confidence, with the per-bin table."""
+    table, ece = [], 0.0
+    for b in range(bins):
+        lo, hi = b / bins, (b + 1) / bins
+        inb = [p for p in ps if lo <= p["conf"] < hi or (b == bins - 1 and p["conf"] == 1.0)]
+        if not inb:
+            continue
+        acc = sum(p["model"] == p["true"] for p in inb) / len(inb)
+        conf = sum(p["conf"] for p in inb) / len(inb)
+        ece += len(inb) / len(ps) * abs(acc - conf)
+        table.append(f"| {lo:.1f}–{hi:.1f} | {len(inb)} | {conf:.2f} | {acc:.2f} |")
+    return ece, table
+
+
+def fmt(x):
+    return "—" if x is None else f"{x:.2f}"
+
+
 def pct(a, b):
     return f"{a / b:.0%}" if b else "—"
 
@@ -65,7 +99,7 @@ def main():
     sets = [("Blind hand-written set (written before measuring, rules not tuned on it)", "blind.jsonl"),
             ("First hand-written set (seen while writing the rules)", "handwritten.jsonl"),
             ("Engine-generated, held-out step shapes", "../data/heldout.jsonl")]
-    rows, per_label = [], {}
+    rows, per_label, detail = [], {}, {}
     for name, path in sets:
         try:
             ps = predict(a.model, path)
@@ -74,6 +108,7 @@ def main():
         s = stats(ps, a.threshold)
         rows.append(f"| {name} | {s['n']} | {s['verified']} ({pct(s['verified'], s['n'])}) | {pct(s['verified_ok'], s['verified'])} | "
                     f"{s['likely']} | {pct(s['likely_ok'], s['likely'])} | {pct(s['named'], s['n'])} | {pct(s['named_ok'], s['named'])} | {s['model_acc']:.0%} |")
+        detail[path] = ps
         if path == "blind.jsonl":
             for l in LABELS:
                 mine = [p for p in ps if p["true"] == l]
@@ -102,6 +137,22 @@ a step the exact engine has already proved wrong; this measures only how the mis
 
 `other` steps should get no name: a correct result for them is to abstain, so they count 0 here.
 
+## Precision, recall and F1
+
+Per misconception, on the blind set and on the engine-generated held-out set. "KHATWA" is what
+the app shows (verified replay, else a confident model guess, else nothing); "model" is the
+model's top answer alone. Macro-F1 averages the labels present in the set.
+
+{{metrics}}
+
+## Model calibration (held-out set)
+
+Does the model's confidence match how often it is right? Expected calibration error: {{ece}}.
+
+| Confidence | Steps | Mean confidence | Accuracy |
+|---|---|---|---|
+{{cal}}
+
 ## Limits
 
 - Hand-written sets are small and written by us, not collected from students.
@@ -109,6 +160,21 @@ a step the exact engine has already proved wrong; this measures only how the mis
   it is weak; that is why it only speaks when no replay matches and it is very confident.
 - Replays cover the twelve misconceptions listed; other mistakes get a general hint.
 """
+    blocks = []
+    for path, title in [("blind.jsonl", "Blind set"), ("../data/heldout.jsonl", "Engine-generated held-out set")]:
+        if path not in detail:
+            continue
+        ps = detail[path]
+        sysrows, sys_f1 = per_class(ps, lambda p: system(p, a.threshold)[0])
+        modrows, mod_f1 = per_class(ps, lambda p: p["model"])
+        lines = [f"**{title}**: macro-F1 KHATWA {sys_f1:.2f}, model alone {mod_f1:.2f}", "",
+                 "| Misconception | Steps | KHATWA precision | KHATWA recall | KHATWA F1 | Model F1 |", "|---|---|---|---|---|---|"]
+        for l in LABELS:
+            p_, r_, f_, n = sysrows[l]
+            lines.append(f"| {l} | {n} | {fmt(p_)} | {fmt(r_)} | {fmt(f_)} | {fmt(modrows[l][2])} |")
+        blocks.append("\n".join(lines))
+    ece, cal = calibration(detail.get("../data/heldout.jsonl", []) or [{"conf": 0, "model": "", "true": ""}])
+    md = md.replace("{metrics}", "\n\n".join(blocks)).replace("{ece}", f"{ece:.3f}").replace("{cal}", "\n".join(cal))
     open(a.out, "w", encoding="utf-8").write(md)
     print("→", a.out)
 
