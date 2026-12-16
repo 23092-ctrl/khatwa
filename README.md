@@ -150,15 +150,6 @@ cargo build --release -p khatwa --example predict && python3 eval_mc.py
 - **Step checkers** such as CheckMySteps, and **LLM-based mistake finders**, also look for the
   first wrong step. An LLM judging a step can itself be wrong; in KHATWA, correctness is never
   left to a model.
-- **Misstep**, another SLAY HACKS 2026 entry, also finds the first step that changes the
-  solutions and applies mal-rules. KHATWA was designed independently. It differs in:
-  - its own trained model, with Verified/Likely labelling;
-  - an exact engine that also covers expressions and derivatives;
-  - offline WebAssembly;
-  - English, French and Arabic;
-  - three-level hints that hold back the answer;
-  - the steps after a mistake marked as correct from it;
-  - a blind evaluation.
 
 ## Limits
 
