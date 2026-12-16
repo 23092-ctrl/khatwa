@@ -80,7 +80,8 @@ fn same_expr(p: &str, q: &str) -> Verdict {
 /// `None` when they cannot be determined.
 enum Sols {
     All,
-    Set(Vec<f64>),
+    /// Complex roots as (re, im); numeric roots are real.
+    Set(Vec<(f64, f64)>),
 }
 
 fn solutions(lhs: &str, rhs: &str) -> Option<Sols> {
@@ -88,29 +89,46 @@ fn solutions(lhs: &str, rhs: &str) -> Option<Sols> {
     let (l, r) = (parse(&mut a, lhs).ok()?, parse(&mut a, rhs).ok()?);
     let d = a.sub(l, r);
     if a.to_poly(d).is_some() {
-        return match solve(&mut a, l, r, Field::R, &mut Vec::new()).ok()? {
+        // Over ℂ: `x² + 1 = −3` and `x² + 2x + 4 = −3` both have no real root, yet one is not
+        // a correct rewriting of the other.
+        return match solve(&mut a, l, r, Field::C, &mut Vec::new()).ok()? {
             Roots::All => Some(Sols::All),
             Roots::Some(rs) => {
-                let mut v: Vec<f64> = rs.iter().filter_map(|&r| real_at(&a, r, 0.0)).collect();
-                v.sort_by(f64::total_cmp);
-                Some(Sols::Set(v))
+                let v: Option<Vec<(f64, f64)>> = rs
+                    .iter()
+                    .map(|&r| {
+                        let z = a.eval(r, C::re(0.0));
+                        (z.re.is_finite() && z.im.is_finite()).then_some((z.re, z.im))
+                    })
+                    .collect();
+                Some(Sols::Set(v?))
             }
         };
     }
-    numeric_roots(&a, d).map(Sols::Set)
+    numeric_roots(&a, d).map(|v| Sols::Set(v.into_iter().map(|x| (x, 0.0)).collect()))
+}
+
+/// Sample points: dense on [-50, 50], then geometric out to ±10⁴, where bac answers can land.
+fn grid() -> Vec<f64> {
+    let mut g: Vec<f64> = (0..=20_000).map(|i| -50.0 + i as f64 * 0.005).collect();
+    let mut x = 50.0;
+    while x < 1e4 {
+        x *= 1.002;
+        g.push(x);
+        g.push(-x);
+    }
+    g.sort_by(f64::total_cmp);
+    g
 }
 
 /// Sign changes of a continuous real function, refined by bisection. A change across a pole
-/// (|g| large at the bracket) is not a root.
+/// is rejected because the value at the refined point is not near zero.
 fn numeric_roots(a: &Arena, g: Id) -> Option<Vec<f64>> {
-    const N: usize = 20_000;
-    let (lo, hi) = (-50.0, 50.0);
-    let step = (hi - lo) / N as f64;
+    let pts = grid();
     let mut roots: Vec<f64> = Vec::new();
     let mut prev: Option<(f64, f64)> = None;
     let mut seen = 0;
-    for i in 0..=N {
-        let x = lo + i as f64 * step;
+    for &x in &pts {
         let Some(y) = real_at(a, g, x) else {
             prev = None;
             continue;
@@ -123,7 +141,7 @@ fn numeric_roots(a: &Arena, g: Id) -> Option<Vec<f64>> {
             && py.signum() != y.signum()
         {
             let (mut l, mut r, mut fl) = (px, x, py);
-            for _ in 0..60 {
+            for _ in 0..80 {
                 let m = 0.5 * (l + r);
                 let Some(fm) = real_at(a, g, m) else { break };
                 if fm.signum() == fl.signum() {
@@ -134,21 +152,25 @@ fn numeric_roots(a: &Arena, g: Id) -> Option<Vec<f64>> {
                 }
             }
             let m = 0.5 * (l + r);
-            if real_at(a, g, m).is_some_and(|v| v.abs() < 1e-6) {
+            if real_at(a, g, m).is_some_and(|v| v.abs() < 1e-6 * (1.0 + m.abs())) {
                 roots.push(m);
             }
         }
         prev = Some((x, y));
     }
-    if seen < N / 100 {
+    if seen < pts.len() / 100 {
         return None;
     }
-    roots.dedup_by(|u, v| close(*u, *v) || (*u - *v).abs() < 1e-6);
+    roots.dedup_by(|u, v| (*u - *v).abs() < 1e-6 * (1.0 + u.abs()));
     Some(roots)
 }
 
-fn subset(p: &[f64], q: &[f64]) -> bool {
-    p.iter().all(|u| q.iter().any(|v| (u - v).abs() <= 1e-6 * (1.0 + u.abs())))
+fn subset(p: &[(f64, f64)], q: &[(f64, f64)]) -> bool {
+    let near = |u: (f64, f64), v: (f64, f64)| {
+        let m = 1.0 + u.0.abs() + u.1.abs();
+        (u.0 - v.0).abs() <= 1e-6 * m && (u.1 - v.1).abs() <= 1e-6 * m
+    };
+    p.iter().all(|&u| q.iter().any(|&v| near(u, v)))
 }
 
 /// (L₁ − R₁) / (L₂ − R₂) is a non-zero constant: the same equation multiplied through.
@@ -174,11 +196,29 @@ fn proportional(p: (&str, &str), q: (&str, &str)) -> bool {
     tested >= 3
 }
 
+/// `lhs = rhs` holds at the real number z (complex roots are not checked this way).
+fn satisfies(eq: (&str, &str), z: (f64, f64)) -> bool {
+    if z.1.abs() > 1e-9 {
+        return false;
+    }
+    let mut a = Arena::new();
+    let (Ok(l), Ok(r)) = (parse(&mut a, eq.0), parse(&mut a, eq.1)) else { return false };
+    let (Some(u), Some(v)) = (real_at(&a, l, z.0), real_at(&a, r, z.0)) else { return false };
+    (u - v).abs() <= 1e-7 * (1.0 + u.abs() + v.abs())
+}
+
 fn same_equation(p: (&str, &str), q: (&str, &str)) -> Verdict {
     if proportional(p, q) {
         return Verdict::Valid;
     }
-    let (Some(s), Some(t)) = (solutions(p.0, p.1), solutions(q.0, q.1)) else { return Verdict::CantCheck };
+    let (Some(mut s), Some(mut t)) = (solutions(p.0, p.1), solutions(q.0, q.1)) else { return Verdict::CantCheck };
+    // The numeric scan only covers [-50, 50]: a root one side found is added to the other
+    // side when it satisfies it too.
+    if let (Sols::Set(u), Sols::Set(v)) = (&mut s, &mut t) {
+        let (u0, v0) = (u.clone(), v.clone());
+        u.extend(v0.into_iter().filter(|&z| satisfies(p, z)));
+        v.extend(u0.into_iter().filter(|&z| satisfies(q, z)));
+    }
     match (s, t) {
         (Sols::All, Sols::All) => Verdict::Valid,
         (Sols::All, Sols::Set(_)) => Verdict::ValidWarning(Warn::LostSolutions),
