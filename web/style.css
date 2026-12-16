@@ -296,3 +296,6 @@ button.small { padding: 5px 12px; font-size: 0.88rem; }
 .plist { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .plist li { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 @media (max-width: 520px) { .exercise { margin: 4px 12px 0 52px; } }
+
+.pretty .katex { font-size: 1.12em; color: var(--ink); }
+.fix .katex { font-size: 1.1em; }

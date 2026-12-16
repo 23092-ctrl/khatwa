@@ -1,6 +1,19 @@
 import { load, analyze, practice, names } from "./engine.js";
 import { T } from "./i18n.js";
 import * as progress from "./progress.js";
+import { toTex } from "./tex.js";
+
+/** The line typeset by KaTeX when it can be read, else the plain prettified text. */
+function renderMath(el, text) {
+  const tex = window.katex ? toTex(text) : null;
+  if (tex) {
+    try {
+      window.katex.render(tex, el, { throwOnError: true, displayMode: false });
+      return;
+    } catch {}
+  }
+  el.textContent = pretty(text);
+}
 
 const $ = (s) => document.querySelector(s);
 const linesEl = $("#lines");
@@ -92,10 +105,10 @@ function renderLines(focus) {
     input.value = text;
     input.placeholder = t().placeholder;
     input.setAttribute("aria-label", `Line ${i + 1}`);
-    row.querySelector(".pretty").textContent = pretty(text);
+    renderMath(row.querySelector(".pretty"), text);
     input.addEventListener("input", () => {
       state.lines[i] = input.value;
-      row.querySelector(".pretty").textContent = pretty(input.value);
+      renderMath(row.querySelector(".pretty"), input.value);
       row.className = "row";
     });
     input.addEventListener("keydown", (e) => {
@@ -161,7 +174,9 @@ function showResult(r) {
     if (r.final_ok === true) parts.push(s.finalOk);
   }
   const minus = (v) => v.map((x) => x.replace(/-/g, "−"));
-  if (r.final?.missing.length) parts.push(s.missing(minus(r.final.missing)));
+  // How many solutions are missing, never which: that would give the answer away. And nothing
+  // about them while an earlier mistake is still there to fix.
+  if (r.final?.missing.length && !bad) parts.push(s.missing(r.final.missing.length));
   if (r.final?.extra.length && !bad) parts.push(s.extra(minus(r.final.extra)));
   if (r.lines.some((l) => l.verdict === "cant_check")) parts.push(s.cantCheck);
   const warn = r.lines.find((l) => l.verdict === "warning");
@@ -186,7 +201,7 @@ function hintCard(r) {
   const more = state.hintLevel < 3 ? `<button class="ghost" id="more">${escapeHtml(s.moreHint)}</button>` : "";
   let reveal = "";
   if (state.revealed && r.correction) {
-    reveal = `<p>${escapeHtml(s.correction)}<br><span class="fix" dir="ltr">${escapeHtml(pretty(r.correction))}</span></p>`;
+    reveal = `<p>${escapeHtml(s.correction)}<br><span class="fix" dir="ltr" data-math="${escapeHtml(r.correction)}">${escapeHtml(pretty(r.correction))}</span></p>`;
   } else if (r.correction) {
     const left = Math.max(0, 3 - state.tries);
     reveal = state.confirming
@@ -211,6 +226,7 @@ function hintCard(r) {
 }
 
 function wireHintCard(r) {
+  for (const el of resultEl.querySelectorAll("[data-math]")) renderMath(el, el.dataset.math);
   $("#more")?.addEventListener("click", () => {
     state.hintLevel = Math.min(3, state.hintLevel + 1);
     showResult(r);
@@ -396,6 +412,7 @@ async function main() {
     renderLines();
   }
   await load();
+  if (window.katex) renderLines();
   api_ready = true;
   renderProgress();
   checkBtn.disabled = false;
