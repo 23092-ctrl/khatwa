@@ -73,7 +73,7 @@ mod tests {
             let s = &line[line.find(&key).unwrap() + key.len()..];
             s[..s.find('"').unwrap()].to_string()
         };
-        let rows: Vec<&str> = text.lines().step_by(260).take(20).collect();
+        let rows: Vec<&str> = text.lines().step_by(261).take(20).collect();
         let ok = rows
             .iter()
             .filter(|l| classify_mistake(&m, &field(l, "before"), &field(l, "after")).0.code() == field(l, "label"))
