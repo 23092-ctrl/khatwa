@@ -1,0 +1,10 @@
+{
+  "name": "KHATWA",
+  "short_name": "KHATWA",
+  "description": "Finds the first wrong step in a math solution and gives a hint, offline.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#fbf8f1",
+  "theme_color": "#1f2a44",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

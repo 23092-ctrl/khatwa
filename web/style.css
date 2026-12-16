@@ -1,0 +1,261 @@
+/* KHATWA: a squared exercise-book page, corrected with a teacher's pen. */
+:root {
+  --paper: #fbf8f1;
+  --grid: #e9e3d6;
+  --margin: #e8b4ae;
+  --ink: #1f2a44;
+  --muted: #646b7a;
+  --pen: #c8372d;
+  --ok: #2c7a4b;
+  --warn: #a8670f;
+  --carried: #3d6fb0;
+  --card: #ffffff;
+  --line: #d9d2c3;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Arabic", "Geeza Pro", Tahoma, sans-serif;
+  --radius: 10px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #161b26;
+    --grid: #222a39;
+    --margin: #5b2f2c;
+    --ink: #e8e4da;
+    --muted: #9aa1b1;
+    --pen: #ff7a6e;
+    --ok: #6fcf97;
+    --warn: #f2b45a;
+    --carried: #8fb8ff;
+    --card: #1d2433;
+    --line: #2e3748;
+  }
+}
+
+* { box-sizing: border-box; }
+
+html { color-scheme: light dark; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--sans);
+  color: var(--ink);
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+  line-height: 1.5;
+}
+
+button, select, input { font: inherit; color: inherit; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+.top, main, .foot { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding-top: 28px;
+  padding-bottom: 12px;
+}
+
+.brand { display: flex; gap: 14px; align-items: center; }
+.logo { width: 46px; height: 46px; color: var(--ink); flex: none; }
+.logo .dot { fill: var(--pen); }
+h1 { margin: 0; font-size: 1.6rem; letter-spacing: 0.06em; }
+.ar-name { font-weight: 500; letter-spacing: 0; color: var(--muted); margin-inline-start: 6px; }
+.tagline { margin: 2px 0 0; color: var(--muted); font-size: 0.95rem; }
+
+.langs { display: flex; gap: 4px; }
+.langs button {
+  border: 1px solid var(--line);
+  background: var(--card);
+  border-radius: 999px;
+  min-width: 42px;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+.langs button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+.sheet {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 1px 0 var(--line), 0 10px 30px -18px rgba(31, 42, 68, 0.35);
+  padding: 14px 0 16px;
+  position: relative;
+}
+
+/* The red margin line of an exercise book. */
+.sheet::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  inset-inline-start: 52px;
+  width: 2px;
+  background: var(--margin);
+}
+
+.sheet-bar, .sheet-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 0 16px 0 68px;
+}
+[dir="rtl"] .sheet-bar, [dir="rtl"] .sheet-actions { padding: 0 68px 0 16px; }
+
+.examples { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 0.9rem; flex: 1; min-width: 0; }
+.examples select {
+  border: 1px solid var(--line);
+  background: var(--paper);
+  border-radius: 8px;
+  padding: 6px 8px;
+  min-width: 0;
+  flex: 1;
+  max-width: 340px;
+}
+
+.lines { list-style: none; margin: 10px 0; padding: 0; }
+
+.row {
+  display: grid;
+  grid-template-columns: 52px 1fr 44px;
+  align-items: start;
+  min-height: 56px;
+  border-bottom: 1px dashed var(--grid);
+}
+.num {
+  text-align: center;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  padding-top: 14px;
+}
+.cell { padding: 6px 12px 6px 16px; min-width: 0; }
+[dir="rtl"] .cell { padding: 6px 16px 6px 12px; }
+.entry {
+  width: 100%;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  font-family: var(--mono);
+  font-size: 1.05rem;
+  padding: 6px 2px;
+  outline: none;
+}
+.entry:focus { border-bottom-color: var(--ink); }
+.pretty { color: var(--muted); font-size: 0.95rem; min-height: 1.2em; padding: 0 2px; overflow-wrap: anywhere; }
+
+.mark {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin-top: 10px;
+  border-radius: 50%;
+  font-weight: 700;
+  font-size: 1rem;
+}
+.row.valid .mark { color: var(--ok); }
+.row.valid .mark::after { content: "✓"; }
+.row.start .mark { color: var(--muted); }
+.row.start .mark::after { content: "•"; }
+.row.warning .mark { color: var(--warn); }
+.row.warning .mark::after { content: "!"; }
+.row.cant_check .mark { color: var(--muted); border: 1px dashed var(--line); }
+.row.cant_check .mark::after { content: "?"; }
+.row.carried .mark { color: var(--carried); }
+.row.carried .mark::after { content: "↳"; }
+.row.invalid { background: color-mix(in srgb, var(--pen) 7%, transparent); }
+.row.invalid .mark { color: #fff; background: var(--pen); }
+.row.invalid .mark::after { content: "✗"; }
+/* The teacher's pen: a hand-drawn underline under the wrong line. */
+.row.invalid .entry {
+  text-decoration: underline wavy var(--pen);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+
+button.primary {
+  background: var(--ink);
+  color: var(--paper);
+  border: none;
+  border-radius: 999px;
+  padding: 10px 20px;
+  font-weight: 600;
+  cursor: pointer;
+}
+button.primary:disabled { opacity: 0.5; cursor: progress; }
+button.ghost {
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 7px 14px;
+  cursor: pointer;
+  color: var(--muted);
+}
+button:focus-visible, select:focus-visible { outline: 3px solid var(--carried); outline-offset: 2px; }
+
+.result { margin: 18px 0; display: grid; gap: 12px; }
+.summary {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-inline-start: 5px solid var(--ok);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+}
+.summary.bad { border-inline-start-color: var(--pen); }
+.summary p { margin: 4px 0; }
+
+.hint {
+  background: var(--card);
+  border: 2px solid var(--pen);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+}
+.hint h3 { margin: 0 0 2px; font-size: 1.05rem; color: var(--pen); }
+.hint .conf { color: var(--muted); font-size: 0.8rem; margin: 0 0 10px; }
+.hint ol { margin: 0 0 12px; padding-inline-start: 20px; }
+.hint li { margin: 6px 0; }
+.hint .buttons { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.hint .note { color: var(--muted); font-size: 0.85rem; }
+.fix {
+  font-family: var(--mono);
+  background: color-mix(in srgb, var(--ok) 10%, transparent);
+  border: 1px solid var(--ok);
+  border-radius: 8px;
+  padding: 8px 10px;
+  display: inline-block;
+  margin-top: 6px;
+}
+
+.how { margin: 8px 0 24px; color: var(--muted); }
+.how summary { cursor: pointer; }
+
+.foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 28px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.foot a { color: var(--muted); }
+.badge::before { content: "●"; margin-inline-end: 6px; color: var(--muted); }
+.badge.on::before { color: var(--ok); }
+
+@media (max-width: 520px) {
+  .examples > span { display: none; }
+  .top { flex-direction: column; align-items: flex-start; }
+  .sheet::before { inset-inline-start: 40px; }
+  .row { grid-template-columns: 40px 1fr 40px; }
+  .sheet-bar, .sheet-actions { padding: 0 12px 0 52px; }
+  [dir="rtl"] .sheet-bar, [dir="rtl"] .sheet-actions { padding: 0 52px 0 12px; }
+}
