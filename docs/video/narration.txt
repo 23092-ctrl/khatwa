@@ -1,11 +1,11 @@
 01|KHATWA. Khatwa means step, in Arabic. It is an A I that checks the reasoning, not just the answer.
 02|A student solves an equation and gets it wrong. Most apps say: wrong. Or they show the whole solution. Neither tells the student where their reasoning broke. Teachers find that first wrong step one notebook at a time.
-03|With KHATWA, the student types their solution line by line, as in their notebook. Line two is the first mistake. Lines three and four are marked correct from it: the method was right, after one slip.
-04|KHATWA names the mistake: distributing only to the first term. And it is verified. Replaying that mistake on line one gives exactly the student's line.
-05|Then a hint, not the answer. The second hint asks a question with the student's own numbers. The third gives an example with different numbers. The correct line unlocks only after three tries.
-06|It knows twelve common mistakes. A sign kept when a term moves across the equals sign. The square of a sum. A forgotten chain rule. Each one, verified the same way.
-07|The interface and the hints are in English, French and Arabic, with formulas kept left to right.
-08|After the first visit, KHATWA works offline. Everything runs in the browser, compiled to WebAssembly. No server, no account, nothing to install.
+03|Here, a student preparing the bac types a solution line by line, in French. KHATWA marks line two as the first mistake. Lines three and four follow correctly from it, so they are not counted as new mistakes.
+04|It names the mistake: distributing only to the first term. Verified: replaying that mistake on line one gives exactly the student's line. Then hints, not the answer: a rule, a question with the student's own numbers, and an example with different numbers.
+05|One click gives a new exercise on the same mistake, generated and checked by the same engine. This time, every step is correct.
+06|KHATWA remembers recurring mistakes and topics, on the device only. No account.
+07|Arabic works too, right to left, with formulas kept left to right.
+08|After the first visit, it works offline. Everything runs in the browser, compiled to WebAssembly.
 09|Three layers. An exact math engine decides what is right or wrong. Twelve known mistakes are replayed, and the engine checks the replay. And our own small transformer, trained on a hundred and seventy six thousand engine checked mistakes, gives a labelled second opinion, only when it is very confident.
 10|On a blind set of forty mistakes, written before measuring, KHATWA named ninety two percent, all of them correctly. Our model alone would have managed sixty eight percent. That is why it speaks last.
 11|KHATWA. Find your first mistake, and fix it yourself. Try it at twenty three oh nine two dash ctrl dot github dot io slash khatwa.
