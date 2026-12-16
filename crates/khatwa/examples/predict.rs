@@ -1,4 +1,5 @@
-//! `predict MODEL < rows.jsonl`: one "label<TAB>confidence" per row, from the int8 model in Rust.
+//! `predict MODEL < rows.jsonl`: one "rule<TAB>model label<TAB>confidence" per row: the
+//! verified replay's label (or "-") and the int8 model's guess, both through the shipped Rust code.
 use khatwa::mistake::classify_mistake;
 use std::io::BufRead;
 
@@ -13,7 +14,9 @@ fn main() {
     let m = tutor::Model::load(&std::fs::read(path).unwrap()).unwrap();
     for line in std::io::stdin().lock().lines() {
         let line = line.unwrap();
-        let (l, p) = classify_mistake(&m, &field(&line, "before"), &field(&line, "after"));
-        println!("{}\t{p:.4}", l.code());
+        let (b, a) = (field(&line, "before"), field(&line, "after"));
+        let rule = khatwa::diagnose::diagnose(&b, &a).map(|x| x.0.code()).unwrap_or("-");
+        let (l, p) = classify_mistake(&m, &b, &a);
+        println!("{rule}\t{}\t{p:.4}", l.code());
     }
 }

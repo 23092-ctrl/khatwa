@@ -7,7 +7,7 @@ use crate::line::normalize;
 use tutor::{BOS, Model, SEP, State};
 
 /// Below this confidence KHATWA says it is not sure what the mistake is (value from docs/eval.md).
-pub const ABSTAIN: f32 = 0.9;
+pub const ABSTAIN: f32 = 0.95;
 
 /// The same prompt the model was trained on: `before ⟶ after | fix`, where `fix` is the
 /// engine's correction of `after`. The misconception is in the difference between the two.

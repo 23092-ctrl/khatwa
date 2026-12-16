@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Evaluates the shipped int8 model (through the Rust code) and writes docs/eval.md.
+"""Evaluates KHATWA's diagnosis through the shipped Rust code and writes docs/eval.md.
+
+Two parts name a mistake once the engine has proved a step wrong:
+- verified replays ("buggy rules"): a misconception replayed on the line before gives exactly
+  the student's line;
+- the trained model, used only when no replay matches, and only above its confidence threshold.
 
     python3 eval_mc.py --model ../web/model/khatwa.mbai
 """
@@ -16,88 +21,96 @@ def predict(model, path):
     rows = [json.loads(l) for l in open(path, encoding="utf-8")]
     out = subprocess.run(["../target/release/examples/predict", model], input=open(path, encoding="utf-8").read(),
                          capture_output=True, text=True, check=True).stdout.splitlines()
-    return [(r["label"], o.split("\t")[0], float(o.split("\t")[1])) for r, o in zip(rows, out)]
+    res = []
+    for r, o in zip(rows, out):
+        rule, lab, conf = o.split("\t")
+        res.append({"true": r["label"], "rule": None if rule == "-" else rule, "model": lab, "conf": float(conf)})
+    return res
 
 
-def accuracy(p):
-    return sum(t == y for t, y, _ in p) / len(p)
+def system(p, th):
+    """What KHATWA shows: the verified label, else the model's label above the threshold, else nothing."""
+    if p["rule"]:
+        return p["rule"], "verified"
+    if p["conf"] >= th and p["model"] != "other":
+        return p["model"], "likely"
+    return None, "abstain"
 
 
-def at_threshold(p, th):
-    """Coverage: share of samples where a misconception is named. Wrong-label rate: among
-    those, the share where the named misconception is wrong."""
-    named = [(t, y) for t, y, c in p if c >= th and y != "other"]
-    wrong = sum(t != y for t, y in named)
-    return len(named) / len(p), (wrong / len(named) if named else 0.0)
+def stats(ps, th):
+    named = [(p["true"], *system(p, th)) for p in ps]
+    shown = [(t, y, k) for t, y, k in named if y]
+    ver = [(t, y) for t, y, k in shown if k == "verified"]
+    lik = [(t, y) for t, y, k in shown if k == "likely"]
+    ok = lambda xs: sum(t == y for t, y in xs)
+    return {
+        "n": len(ps),
+        "verified": len(ver), "verified_ok": ok(ver),
+        "likely": len(lik), "likely_ok": ok(lik),
+        "named": len(shown), "named_ok": ok([(t, y) for t, y, _ in shown]),
+        "model_acc": sum(p["true"] == p["model"] for p in ps) / len(ps),
+    }
 
 
-def confusion(p):
-    m = Counter((t, y) for t, y, _ in p)
-    short = [l[:6] for l in LABELS]
-    lines = ["| true \\ predicted | " + " | ".join(short) + " |", "|" + "---|" * (len(LABELS) + 1)]
-    for t in LABELS:
-        lines.append(f"| {t} | " + " | ".join(str(m[(t, y)]) or "0" for y in LABELS) + " |")
-    return "\n".join(lines)
+def pct(a, b):
+    return f"{a / b:.0%}" if b else "—"
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default="../web/model/khatwa.mbai")
-    ap.add_argument("--heldout", default="../data/heldout.jsonl")
-    ap.add_argument("--hand", default="handwritten.jsonl")
+    ap.add_argument("--threshold", type=float, default=0.95)
     ap.add_argument("--out", default="../docs/eval.md")
     a = ap.parse_args()
-    held, hand = predict(a.model, a.heldout), predict(a.model, a.hand)
-    rows = []
-    chosen = None
-    for th in [0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]:
-        cov, wr = at_threshold(held, th)
-        hcov, hwr = at_threshold(hand, th)
-        rows.append(f"| {th:.1f} | {cov:.1%} | {wr:.1%} | {hcov:.1%} | {hwr:.1%} |")
-        if chosen is None and wr <= 0.05:
-            chosen = th
-    chosen = chosen if chosen is not None else 0.9
-    per = Counter(t for t, _, _ in hand)
-    hits = Counter(t for t, y, _ in hand if t == y)
-    md = f"""# KHATWA misconception model: evaluation
+    sets = [("Blind hand-written set (written before measuring, rules not tuned on it)", "blind.jsonl"),
+            ("First hand-written set (seen while writing the rules)", "handwritten.jsonl"),
+            ("Engine-generated, held-out step shapes", "../data/heldout.jsonl")]
+    rows, per_label = [], {}
+    for name, path in sets:
+        try:
+            ps = predict(a.model, path)
+        except FileNotFoundError:
+            continue
+        s = stats(ps, a.threshold)
+        rows.append(f"| {name} | {s['n']} | {s['verified']} ({pct(s['verified'], s['n'])}) | {pct(s['verified_ok'], s['verified'])} | "
+                    f"{s['likely']} | {pct(s['likely_ok'], s['likely'])} | {pct(s['named'], s['n'])} | {pct(s['named_ok'], s['named'])} | {s['model_acc']:.0%} |")
+        if path == "blind.jsonl":
+            for l in LABELS:
+                mine = [p for p in ps if p["true"] == l]
+                per_label[l] = (sum(system(p, a.threshold)[0] == l for p in mine), len(mine))
+        print(name, s)
+    md = f"""# KHATWA diagnosis: evaluation
 
-Measured by `training/eval_mc.py` on the shipped int8 model, through the same Rust code the web
-app runs. Every sample is a step the engine has proved wrong; the model only names the mistake.
+Measured by `training/eval_mc.py` through the same Rust code the web app runs. Every sample is
+a step the exact engine has already proved wrong; this measures only how the mistake is named.
 
-| Set | Samples | Accuracy |
-|---|---|---|
-| Held-out templates (step shapes never seen in training, engine-generated) | {len(held)} | {accuracy(held):.1%} |
-| Hand-written realistic mistakes (written by us, not generated) | {len(hand)} | {accuracy(hand):.1%} |
+- **Verified**: a known misconception, replayed on the line before, gives exactly the student's
+  line (checked by the engine). Shown as "Verified".
+- **Likely**: no replay matches; the trained model's guess, shown only when its confidence is at
+  least {a.threshold:.1f}, and labelled as a guess.
+- Otherwise KHATWA names nothing and gives a general hint.
 
-## Abstention
-
-When its confidence is below the threshold, KHATWA does not name a misconception and gives a
-generic, engine-backed hint instead. "Wrong-label rate" is the share of named misconceptions
-that are wrong.
-
-| Threshold | Held-out coverage | Held-out wrong-label rate | Hand-written coverage | Hand-written wrong-label rate |
-|---|---|---|---|---|
+| Test set | Steps | Verified | Verified correct | Likely | Likely correct | Named (any) | Named correct | Model alone, top-1 |
+|---|---|---|---|---|---|---|---|---|
 {chr(10).join(rows)}
 
-Chosen threshold: **{chosen:.1f}** (the lowest with a held-out wrong-label rate ≤ 5%).
-
-## Hand-written set, per misconception
+## Blind set, per misconception (shown label correct / steps)
 
 | Misconception | Correct / total |
 |---|---|
-{chr(10).join(f"| {l} | {hits[l]} / {per[l]} |" for l in LABELS)}
+{chr(10).join(f"| {l} | {per_label.get(l, (0, 0))[0]} / {per_label.get(l, (0, 0))[1]} |" for l in LABELS)}
 
-## Confusion matrix (held-out)
-
-{confusion(held)}
+`other` steps should get no name: a correct result for them is to abstain, so they count 0 here.
 
 ## Limits
 
-- Training data is synthetic: generated from templates and checked by the engine.
-- The hand-written set is small ({len(hand)} steps) and written by the authors, not collected from students.
+- Hand-written sets are small and written by us, not collected from students.
+- The model is trained on engine-generated steps (synthetic data). On step shapes it never saw,
+  it is weak; that is why it only speaks when no replay matches and it is very confident.
+- Replays cover the twelve misconceptions listed; other mistakes get a general hint.
 """
     open(a.out, "w", encoding="utf-8").write(md)
-    print(f"held-out {accuracy(held):.1%}, hand-written {accuracy(hand):.1%}, threshold {chosen:.1f} → {a.out}")
+    print("→", a.out)
 
 
 if __name__ == "__main__":

@@ -259,3 +259,17 @@ button:focus-visible, select:focus-visible { outline: 3px solid var(--carried); 
   .sheet-bar, .sheet-actions { padding: 0 12px 0 52px; }
   [dir="rtl"] .sheet-bar, [dir="rtl"] .sheet-actions { padding: 0 52px 0 12px; }
 }
+
+.tag {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  border: 1px solid var(--warn);
+  color: var(--warn);
+  border-radius: 999px;
+  padding: 1px 8px;
+  margin-inline-end: 6px;
+}
+.tag.ok { border-color: var(--ok); color: var(--ok); }

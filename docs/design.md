@@ -234,3 +234,18 @@ A static site: HTML, CSS and TypeScript, with no framework unless the builder ne
 - model hyperparameters within the size limit;
 - the math rendering choice, as long as it is offline;
 - the CSS and visual design: original, not modelled on existing grading products.
+
+## Addendum (Dec 16): verified diagnosis
+
+The misconception model alone was measured at 59–62% on hand-written mistakes and 27–32% on
+held-out step shapes: it learned the templates, not the mistakes. With the user's approval, the
+diagnosis became hybrid:
+
+1. **Buggy rules, verified by the engine** (`diagnose.rs`). Each misconception is replayed on
+   the line before, as written (`syntax.rs`). A replay that gives exactly the student's line
+   proves the diagnosis.
+2. **The model as a labelled second opinion**, only when no replay matches, at ≥ 0.95
+   confidence.
+
+Measured on a blind set written before measuring: 92% of mistakes named, 100% of them correctly
+(docs/eval.md).

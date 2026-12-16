@@ -1,6 +1,9 @@
 // Interface texts. Hints themselves come from the engine, in the same three languages.
 export const T = {
   en: {
+    verified: "Verified",
+    verifiedNote: (n) => `Replaying this mistake on line ${n} gives exactly your line.`,
+    likely: "Likely",
     tagline: "Checks your reasoning, step by step, not just the answer.",
     examples: "Examples",
     clear: "Clear",
@@ -31,10 +34,13 @@ export const T = {
     triesLeft: (k) => `The correct line unlocks after ${k} more ${k === 1 ? "try" : "tries"}.`,
     how: "How it works",
     howText:
-      "An exact math engine checks every step: same equation, same expression, correct derivative. Only when it has proved a step wrong does KHATWA's own small model (trained on engine-checked mistakes) name the misconception. It never decides on its own that a step is right or wrong.",
+      "An exact math engine checks every step: same equation, same expression, correct derivative. When a step is wrong, KHATWA replays known mistakes (distributing to one term only, moving a term without changing its sign, forgetting the chain rule…) on the line before: if a replay gives exactly your line, the mistake is Verified. If none does, KHATWA's own small model (trained on engine-checked mistakes) may suggest a Likely mistake, only when it is very confident. Neither ever decides on its own that a step is right or wrong.",
     statuses: { valid: "correct", invalid: "first mistake", carried: "correct from the wrong line", warning: "correct, with a warning", cant_check: "can't check", start: "starting point" },
   },
   fr: {
+    verified: "Vérifié",
+    verifiedNote: (n) => `En rejouant cette erreur sur la ligne ${n}, on obtient exactement ta ligne.`,
+    likely: "Probable",
     tagline: "Vérifie ton raisonnement étape par étape, pas seulement la réponse.",
     examples: "Exemples",
     clear: "Effacer",
@@ -65,10 +71,13 @@ export const T = {
     triesLeft: (k) => `La ligne correcte se débloque après encore ${k} essai${k > 1 ? "s" : ""}.`,
     how: "Comment ça marche",
     howText:
-      "Un moteur mathématique exact vérifie chaque étape : même équation, même expression, dérivée correcte. Seulement quand il a prouvé qu'une étape est fausse, le petit modèle de KHATWA (entraîné sur des erreurs vérifiées par le moteur) nomme l'erreur de raisonnement. Il ne décide jamais seul qu'une étape est juste ou fausse.",
+      "Un moteur mathématique exact vérifie chaque étape : même équation, même expression, dérivée correcte. Quand une étape est fausse, KHATWA rejoue des erreurs connues (distribuer à un seul terme, changer de côté sans changer de signe, oublier la dérivée de l'intérieur…) sur la ligne d'avant : si l'une redonne exactement ta ligne, l'erreur est Vérifiée. Sinon, le petit modèle de KHATWA (entraîné sur des erreurs vérifiées par le moteur) peut proposer une erreur Probable, seulement s'il est très sûr. Aucun des deux ne décide seul qu'une étape est juste ou fausse.",
     statuses: { valid: "juste", invalid: "première erreur", carried: "juste à partir de la ligne fausse", warning: "juste, avec un avertissement", cant_check: "non vérifiable", start: "point de départ" },
   },
   ar: {
+    verified: "مؤكَّد",
+    verifiedNote: (n) => `إعادة هذا الخطأ على السطر ${n} تعطي سطرك بالضبط.`,
+    likely: "مرجَّح",
     tagline: "يتحقق من استدلالك خطوة بخطوة، لا من الجواب وحده.",
     examples: "أمثلة",
     clear: "مسح",
@@ -99,7 +108,7 @@ export const T = {
     triesLeft: (k) => `يظهر السطر الصحيح بعد ${k} محاولة أخرى.`,
     how: "كيف يعمل",
     howText:
-      "محرك رياضي دقيق يتحقق من كل خطوة: المعادلة نفسها، العبارة نفسها، المشتقة الصحيحة. وفقط حين يثبت أن خطوة خاطئة، يسمّي نموذج خطوة الصغير (المدرَّب على أخطاء تحقق منها المحرك) نوع الخطأ. ولا يقرر النموذج وحده أبدا أن خطوة صحيحة أو خاطئة.",
+      "محرك رياضي دقيق يتحقق من كل خطوة: المعادلة نفسها، العبارة نفسها، المشتقة الصحيحة. وحين تكون خطوة خاطئة، يعيد خطوة تطبيق أخطاء معروفة (التوزيع على حد واحد، نقل حد دون تغيير إشارته، نسيان مشتقة الدالة الداخلية…) على السطر السابق: إن أعطت إحداها سطرك بالضبط فالخطأ مؤكَّد. وإلا فقد يقترح نموذج خطوة الصغير (المدرَّب على أخطاء تحقق منها المحرك) خطأً مرجَّحا، فقط إن كان واثقا جدا. ولا يقرر أيٌّ منهما وحده أن خطوة صحيحة أو خاطئة.",
     statuses: { valid: "صحيح", invalid: "أول خطأ", carried: "صحيح انطلاقا من السطر الخاطئ", warning: "صحيح مع تنبيه", cant_check: "تعذر التحقق", start: "نقطة البداية" },
   },
 };

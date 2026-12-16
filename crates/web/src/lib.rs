@@ -10,6 +10,7 @@
 
 use khatwa::analyze::analyze;
 use khatwa::check::{Verdict, Warn};
+use khatwa::diagnose::diagnose;
 use khatwa::hints::{hint, name};
 use khatwa::labels::Label;
 use khatwa::mistake::{ABSTAIN, classify_mistake};
@@ -111,16 +112,21 @@ pub fn analyze_json(text: &str, lang: u32) -> String {
     let mut hints = "[]".to_string();
     if let Some(w) = r.first_wrong {
         let before = (0..w).rev().map(|j| raw[j]).find(|s| !s.trim().is_empty()).unwrap_or("");
-        let (label, conf) = match MODEL.lock().unwrap().as_ref() {
-            Some(m) => classify_mistake(m, before, raw[w]),
-            None => (Label::Other, 0.0),
+        // First the verified replays; the model only when none reproduces the student's line.
+        let verified = diagnose(before, raw[w]);
+        let (label, conf) = match (&verified, MODEL.lock().unwrap().as_ref()) {
+            (Some((l, _)), _) => (*l, 1.0),
+            (None, Some(m)) => classify_mistake(m, before, raw[w]),
+            (None, None) => (Label::Other, 0.0),
         };
-        let abstain = conf < ABSTAIN || label == Label::Other;
+        let abstain = verified.is_none() && (conf < ABSTAIN || label == Label::Other);
         let shown = if abstain { Label::Other } else { label };
+        let replay = verified.as_ref().map(|(_, r)| esc(r)).unwrap_or_else(|| "null".into());
         mistake = format!(
-            "{{\"label\":{},\"name\":{},\"confidence\":{conf:.3},\"abstain\":{abstain}}}",
+            "{{\"label\":{},\"name\":{},\"confidence\":{conf:.3},\"abstain\":{abstain},\"verified\":{},\"replay\":{replay}}}",
             esc(shown.code()),
-            esc(name(shown, lang))
+            esc(name(shown, lang)),
+            verified.is_some()
         );
         hints = format!("[{}]", (1..=3).map(|k| esc(&hint(shown, k, lang, before))).collect::<Vec<_>>().join(","));
     }
@@ -145,12 +151,21 @@ mod tests {
         assert!(j.contains("\"first_wrong\":1"), "{j}");
         assert!(j.contains("\"final_ok\":false"), "{j}");
         assert!(j.contains("\"correction\":\"3x - 6 = 10\""), "{j}");
-        // No model loaded in this test: KHATWA abstains rather than guess.
-        assert!(j.contains("\"abstain\":true"), "{j}");
+        // Proved by replaying the misconception, with no model loaded.
+        assert!(j.contains("\"verified\":true") && j.contains("\"label\":\"distrib_first\""), "{j}");
     }
 
     #[test]
     fn web_json_escapes() {
         assert_eq!(esc("a\"b\\c\n"), "\"a\\\"b\\\\c\\n\"");
+    }
+}
+
+#[cfg(test)]
+mod unknown {
+    #[test]
+    fn web_json_abstains_without_replay_or_model() {
+        let j = super::analyze_json("x^2=9\nx=9", 0);
+        assert!(j.contains("\"abstain\":true") && j.contains("\"verified\":false"), "{j}");
     }
 }

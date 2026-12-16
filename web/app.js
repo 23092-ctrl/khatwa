@@ -163,7 +163,12 @@ function hintCard(r) {
   const s = t();
   const m = r.mistake;
   const title = m.abstain ? s.unsure : m.name;
-  const conf = m.abstain ? "" : `<p class="conf">${escapeHtml(s.confidence(Math.round(m.confidence * 100)))}</p>`;
+  let conf = "";
+  if (m.verified) {
+    conf = `<p class="conf"><span class="tag ok">${escapeHtml(s.verified)}</span> ${escapeHtml(s.verifiedNote(r.first_wrong))}</p>`;
+  } else if (!m.abstain) {
+    conf = `<p class="conf"><span class="tag">${escapeHtml(s.likely)}</span> ${escapeHtml(s.confidence(Math.round(m.confidence * 100)))}</p>`;
+  }
   const hints = r.hints.slice(0, state.hintLevel).map((h) => `<li>${withFormulas(h)}</li>`).join("");
   const more = state.hintLevel < 3 ? `<button class="ghost" id="more">${escapeHtml(s.moreHint)}</button>` : "";
   let reveal = "";

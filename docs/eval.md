@@ -1,68 +1,43 @@
-# KHATWA misconception model: evaluation
+# KHATWA diagnosis: evaluation
 
-Measured by `training/eval_mc.py` on the shipped int8 model, through the same Rust code the web
-app runs. Every sample is a step the engine has proved wrong; the model only names the mistake.
+Measured by `training/eval_mc.py` through the same Rust code the web app runs. Every sample is
+a step the exact engine has already proved wrong; this measures only how the mistake is named.
 
-| Set | Samples | Accuracy |
-|---|---|---|
-| Held-out templates (step shapes never seen in training, engine-generated) | 5200 | 27.1% |
-| Hand-written realistic mistakes (written by us, not generated) | 66 | 62.1% |
+- **Verified**: a known misconception, replayed on the line before, gives exactly the student's
+  line (checked by the engine). Shown as "Verified".
+- **Likely**: no replay matches; the trained model's guess, shown only when its confidence is at
+  least 0.9, and labelled as a guess.
+- Otherwise KHATWA names nothing and gives a general hint.
 
-## Abstention
+| Test set | Steps | Verified | Verified correct | Likely | Likely correct | Named (any) | Named correct | Model alone, top-1 |
+|---|---|---|---|---|---|---|---|---|
+| Blind hand-written set (written before measuring, rules not tuned on it) | 40 | 36 (90%) | 100% | 1 | 100% | 92% | 100% | 68% |
+| First hand-written set (seen while writing the rules) | 66 | 58 (88%) | 95% | 4 | 75% | 94% | 94% | 62% |
+| Engine-generated, held-out step shapes | 5200 | 4120 (79%) | 85% | 298 | 42% | 85% | 82% | 27% |
 
-When its confidence is below the threshold, KHATWA does not name a misconception and gives a
-generic, engine-backed hint instead. "Wrong-label rate" is the share of named misconceptions
-that are wrong.
-
-| Threshold | Held-out coverage | Held-out wrong-label rate | Hand-written coverage | Hand-written wrong-label rate |
-|---|---|---|---|---|
-| 0.3 | 80.9% | 66.6% | 98.5% | 36.9% |
-| 0.4 | 80.8% | 66.6% | 97.0% | 37.5% |
-| 0.5 | 78.8% | 66.4% | 95.5% | 36.5% |
-| 0.6 | 70.6% | 64.9% | 89.4% | 33.9% |
-| 0.7 | 56.3% | 59.9% | 86.4% | 31.6% |
-| 0.8 | 41.2% | 50.2% | 75.8% | 30.0% |
-| 0.9 | 29.8% | 37.5% | 57.6% | 15.8% |
-
-Chosen threshold: **0.9** (the lowest with a held-out wrong-label rate ≤ 5%).
-
-## Hand-written set, per misconception
+## Blind set, per misconception (shown label correct / steps)
 
 | Misconception | Correct / total |
 |---|---|
-| distrib_first | 5 / 6 |
-| sign_move | 4 / 5 |
-| divide_one_term | 2 / 5 |
-| square_sum | 4 / 5 |
-| sqrt_sum | 5 / 5 |
-| frac_add | 4 / 5 |
-| exponent | 4 / 5 |
-| cancel_term | 5 / 5 |
-| chain_rule | 3 / 5 |
-| product_rule | 2 / 5 |
-| basic_deriv | 2 / 5 |
-| arith_slip | 1 / 5 |
-| other | 0 / 5 |
+| distrib_first | 3 / 4 |
+| sign_move | 4 / 4 |
+| divide_one_term | 3 / 3 |
+| square_sum | 3 / 3 |
+| sqrt_sum | 3 / 3 |
+| frac_add | 3 / 3 |
+| exponent | 3 / 3 |
+| cancel_term | 3 / 3 |
+| chain_rule | 4 / 4 |
+| product_rule | 3 / 3 |
+| basic_deriv | 3 / 3 |
+| arith_slip | 2 / 3 |
+| other | 0 / 1 |
 
-## Confusion matrix (held-out)
-
-| true \ predicted | distri | sign_m | divide | square | sqrt_s | frac_a | expone | cancel | chain_ | produc | basic_ | arith_ | other |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| distrib_first | 5 | 0 | 0 | 3 | 0 | 0 | 0 | 2 | 0 | 10 | 0 | 297 | 83 |
-| sign_move | 0 | 332 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 64 | 2 |
-| divide_one_term | 0 | 1 | 208 | 0 | 0 | 0 | 0 | 0 | 5 | 0 | 0 | 16 | 170 |
-| square_sum | 0 | 0 | 0 | 400 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| sqrt_sum | 0 | 0 | 0 | 0 | 143 | 0 | 0 | 0 | 0 | 0 | 0 | 257 | 0 |
-| frac_add | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 149 | 85 | 0 | 0 | 166 | 0 |
-| exponent | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 86 | 314 |
-| cancel_term | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 67 | 0 | 0 | 0 | 21 | 312 |
-| chain_rule | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 400 | 0 |
-| product_rule | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 400 | 0 |
-| basic_deriv | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 190 | 0 | 210 | 0 |
-| arith_slip | 3 | 18 | 1 | 5 | 0 | 0 | 0 | 1 | 0 | 9 | 0 | 252 | 111 |
-| other | 18 | 0 | 0 | 183 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 199 | 0 |
+`other` steps should get no name: a correct result for them is to abstain, so they count 0 here.
 
 ## Limits
 
-- Training data is synthetic: generated from templates and checked by the engine.
-- The hand-written set is small (66 steps) and written by the authors, not collected from students.
+- Hand-written sets are small and written by us, not collected from students.
+- The model is trained on engine-generated steps (synthetic data). On step shapes it never saw,
+  it is weak; that is why it only speaks when no replay matches and it is very confident.
+- Replays cover the twelve misconceptions listed; other mistakes get a general hint.
