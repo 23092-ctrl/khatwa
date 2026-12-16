@@ -331,6 +331,13 @@ pub struct Tokenizer {
     rank: std::collections::HashMap<(u32, u32), u32>,
 }
 
+impl Tokenizer {
+    /// The id of a whole token, e.g. a label token `<sign_move>` (KHATWA).
+    pub fn id_of(&self, token: &str) -> Option<u32> {
+        self.id.get(token).copied()
+    }
+}
+
 /// Letters of any script, like Python's `str.isalpha` (combining marks excluded).
 fn is_letter(c: char) -> bool {
     c.is_alphabetic() && !matches!(c as u32, 0x0300..=0x036F | 0x0610..=0x061A | 0x064B..=0x065F | 0x0670 | 0x06D6..=0x06ED)

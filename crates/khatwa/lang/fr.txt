@@ -1,0 +1,53 @@
+# code.niveau=texte. {n1}, {n2} : premier et deuxième nombres de la ligne d'avant, avec leur signe.
+name.distrib_first=Distribution au premier terme seulement
+name.sign_move=Signe d'un terme qui change de côté
+name.divide_one_term=Division d'une partie seulement d'un membre
+name.square_sum=Carré d'une somme
+name.sqrt_sum=Racine carrée d'une somme
+name.frac_add=Addition de fractions
+name.exponent=Règles des puissances
+name.cancel_term=Simplification d'un terme au lieu d'un facteur
+name.chain_rule=Dérivée d'une fonction composée
+name.product_rule=Dérivée d'un produit
+name.basic_deriv=Dérivée d'une fonction usuelle
+name.arith_slip=Erreur de calcul
+name.other=Cette ligne n'est pas égale à la précédente
+distrib_first.1=Vérifie comment tu as multiplié le nombre devant la parenthèse : il multiplie chaque terme à l'intérieur.
+distrib_first.2=Tu as multiplié {n1} par le premier terme. Que donne {n1} × {n2} ?
+distrib_first.3=Exemple : 4(y + 5) = 4y + 20. Le 4 multiplie y et aussi 5.
+sign_move.1=Quand un terme passe de l'autre côté du signe égal, son signe change.
+sign_move.2=Quel terme as-tu fait passer de l'autre côté ? Quel signe doit-il avoir là-bas ?
+sign_move.3=Exemple : 2y + 7 = 15 donne 2y = 15 − 7, donc 2y = 8. Le +7 devient −7.
+divide_one_term.1=Quand tu divises un membre, tu divises chacun de ses termes, pas un seul.
+divide_one_term.2=Tu as divisé par {n1}. Chaque terme des deux membres a-t-il été divisé par {n1} ?
+divide_one_term.3=Exemple : 4y + 8 = 20 donne y + 2 = 5. 4y et 8 sont tous deux divisés par 4.
+square_sum.1=Le carré d'une somme n'est pas la somme des carrés : il manque le terme du milieu.
+square_sum.2=Écris (a + b)² sous la forme (a + b)(a + b) et développe. Combien de termes obtiens-tu ?
+square_sum.3=Exemple : (y + 3)² = y² + 6y + 9, et non y² + 9. Le terme du milieu vaut 2 × y × 3.
+sqrt_sum.1=La racine carrée d'une somme n'est pas la somme des racines carrées.
+sqrt_sum.2=Teste avec des nombres : √(9 + 16) est-il égal à √9 + √16 ?
+sqrt_sum.3=Exemple : √(9 + 16) = √25 = 5, mais √9 + √16 = 3 + 4 = 7.
+frac_add.1=Pour additionner des fractions, mets-les d'abord au même dénominateur ; on n'additionne jamais les dénominateurs.
+frac_add.2=Quel dénominateur commun peux-tu utiliser ici ? Réécris chaque fraction avec lui.
+frac_add.3=Exemple : 1/2 + 1/3 = 3/6 + 2/6 = 5/6, et non 2/5.
+exponent.1=Vérifie la règle des puissances : un produit additionne les exposants, une puissance de puissance les multiplie.
+exponent.2=Écris les puissances en entier : combien de facteurs x as-tu au total ?
+exponent.3=Exemple : y² × y³ = y⁵ (2 + 3), et (y²)³ = y⁶ (2 × 3).
+cancel_term.1=On ne simplifie qu'un facteur commun à tout le numérateur et à tout le dénominateur, jamais un terme.
+cancel_term.2=Ce que tu as simplifié multiplie-t-il tout le numérateur et tout le dénominateur ?
+cancel_term.3=Exemple : (y + 6)/y n'est pas 6. Mais (6y)/y = 6, car y y est un facteur.
+chain_rule.1=Cette fonction est une composée : multiplie par la dérivée de l'intérieur.
+chain_rule.2=Quelle est l'expression à l'intérieur ? Quelle est sa dérivée ?
+chain_rule.3=Exemple : la dérivée de (5y + 1)³ est 3 × 5 × (5y + 1)² = 15(5y + 1)².
+product_rule.1=La dérivée d'un produit n'est pas le produit des dérivées : (uv)′ = u′v + uv′.
+product_rule.2=Nomme u et v dans cette fonction. Que valent u′v et uv′ ?
+product_rule.3=Exemple : (y·eʸ)′ = 1·eʸ + y·eʸ.
+basic_deriv.1=Vérifie la règle de dérivation de cette fonction.
+basic_deriv.2=De quelle fonction usuelle s'agit-il, et quelle est sa dérivée dans le tableau ?
+basic_deriv.3=Exemples : (y⁴)′ = 4y³ ; une constante a pour dérivée 0 ; (1/y)′ = −1/y².
+arith_slip.1=La méthode est juste, mais il y a une erreur de calcul dans cette ligne.
+arith_slip.2=Refais les calculs de cette ligne avec soin, un nombre à la fois.
+arith_slip.3=Astuce : vérifie une étape en remplaçant x par un nombre dans les deux lignes ; le résultat doit être le même.
+other.1=Cette ligne ne dit pas la même chose que la ligne précédente.
+other.2=Remplace x par 1 dans cette ligne et dans la précédente : obtiens-tu le même résultat ?
+other.3=Astuce : une étape juste ne change jamais les solutions d'une équation.

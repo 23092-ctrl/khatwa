@@ -1,0 +1,54 @@
+# code.level=text. {n1}, {n2}: the first and second numbers of the line before, with their signs.
+# Level 3 never uses the student's numbers.
+name.distrib_first=Distributing only to the first term
+name.sign_move=Sign of a term moved across the equals sign
+name.divide_one_term=Dividing only part of a side
+name.square_sum=Squaring a sum
+name.sqrt_sum=Square root of a sum
+name.frac_add=Adding fractions
+name.exponent=Rules of exponents
+name.cancel_term=Cancelling a term instead of a factor
+name.chain_rule=Chain rule
+name.product_rule=Product rule
+name.basic_deriv=Derivative of a basic function
+name.arith_slip=Calculation slip
+name.other=This line is not equal to the line before
+distrib_first.1=Check how you multiplied the number in front of the bracket: it multiplies every term inside.
+distrib_first.2=You multiplied {n1} by the first term. What do you get when you multiply {n1} by {n2}?
+distrib_first.3=Example: 4(y + 5) = 4y + 20. The 4 multiplies both y and 5.
+sign_move.1=When a term moves to the other side of the equals sign, its sign changes.
+sign_move.2=Which term did you move to the other side? What sign should it have there?
+sign_move.3=Example: 2y + 7 = 15 gives 2y = 15 − 7, so 2y = 8. The +7 becomes −7.
+divide_one_term.1=When you divide a side, you divide every term of that side, not just one.
+divide_one_term.2=You divided by {n1}. Did every term on both sides get divided by {n1}?
+divide_one_term.3=Example: 4y + 8 = 20 gives y + 2 = 5. Both 4y and 8 are divided by 4.
+square_sum.1=The square of a sum is not the sum of the squares: a middle term is missing.
+square_sum.2=Write (a + b)² as (a + b)(a + b) and expand it. How many terms do you get?
+square_sum.3=Example: (y + 3)² = y² + 6y + 9, not y² + 9. The middle term is 2 × y × 3.
+sqrt_sum.1=The square root of a sum is not the sum of the square roots.
+sqrt_sum.2=Test it with numbers: is √(9 + 16) equal to √9 + √16?
+sqrt_sum.3=Example: √(9 + 16) = √25 = 5, but √9 + √16 = 3 + 4 = 7.
+frac_add.1=To add fractions, first give them the same denominator; you never add the denominators.
+frac_add.2=What common denominator can you use here? Rewrite each fraction with it.
+frac_add.3=Example: 1/2 + 1/3 = 3/6 + 2/6 = 5/6, not 2/5.
+exponent.1=Check the rule for exponents: multiplying powers adds the exponents, a power of a power multiplies them.
+exponent.2=Write the powers out in full: how many factors of x do you have in total?
+exponent.3=Example: y² × y³ = y⁵ (2 + 3), and (y²)³ = y⁶ (2 × 3).
+cancel_term.1=You can only cancel a factor common to the whole numerator and the whole denominator, not a term.
+cancel_term.2=Is the part you cancelled multiplying everything in the numerator and in the denominator?
+cancel_term.3=Example: (y + 6)/y is not 6. But (6y)/y = 6, because y is a factor there.
+chain_rule.1=This function is a composition: multiply by the derivative of the inside.
+chain_rule.2=What is the expression inside? What is its derivative?
+chain_rule.3=Example: the derivative of (5y + 1)³ is 3 × 5 × (5y + 1)² = 15(5y + 1)².
+product_rule.1=The derivative of a product is not the product of the derivatives: (uv)′ = u′v + uv′.
+product_rule.2=Name u and v in this function. What are u′v and uv′?
+product_rule.3=Example: (y·eʸ)′ = 1·eʸ + y·eʸ.
+basic_deriv.1=Check the rule for this function's derivative.
+basic_deriv.2=Which basic function is this, and what is its derivative in the table?
+basic_deriv.3=Examples: (y⁴)′ = 4y³; a constant has derivative 0; (1/y)′ = −1/y².
+arith_slip.1=The method is right, but there is a calculation slip in this line.
+arith_slip.2=Redo the arithmetic of this line carefully, one number at a time.
+arith_slip.3=Tip: check a step by putting a number in for x on both lines; they must give the same result.
+other.1=This line does not say the same thing as the line before.
+other.2=Put x = 1 into this line and into the line before: do both give the same result?
+other.3=Tip: a correct step never changes the solutions of an equation.

@@ -4,3 +4,5 @@ pub mod check;
 pub mod analyze;
 pub mod labels;
 pub mod datagen;
+pub mod mistake;
+pub mod hints;

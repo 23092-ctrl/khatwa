@@ -207,6 +207,34 @@ fn satisfies(eq: (&str, &str), z: (f64, f64)) -> bool {
     (u - v).abs() <= 1e-7 * (1.0 + u.abs() + v.abs())
 }
 
+/// `p / q` for polynomials (coefficients from x⁰ up) when it divides exactly with a
+/// non-constant quotient: the step multiplied or divided the equation by an expression in x.
+fn divides_by_nonconstant(p: &[Rat], q: &[Rat]) -> bool {
+    let deg = |v: &[Rat]| v.iter().rposition(|c| !c.is_zero());
+    let (Some(dp), Some(dq)) = (deg(p), deg(q)) else { return false };
+    // A constant q would mean the equation became `k = 0`: never a legitimate step.
+    if dp <= dq || dq == 0 {
+        return false;
+    }
+    let mut r: Vec<Rat> = p[..=dp].to_vec();
+    let lead = q[dq];
+    for k in (0..=dp - dq).rev() {
+        let c = r[k + dq] / lead;
+        for j in 0..=dq {
+            r[k + j] = r[k + j] - c * q[j];
+        }
+    }
+    r.iter().all(|c| c.is_zero())
+}
+
+/// Both equations are polynomial: (L − R) for each, as coefficient lists.
+fn polys(p: (&str, &str), q: (&str, &str)) -> Option<(Vec<Rat>, Vec<Rat>)> {
+    let mut a = Arena::new();
+    let (l1, r1, l2, r2) = (parse(&mut a, p.0).ok()?, parse(&mut a, p.1).ok()?, parse(&mut a, q.0).ok()?, parse(&mut a, q.1).ok()?);
+    let (d1, d2) = (a.sub(l1, r1), a.sub(l2, r2));
+    Some((a.to_poly(d1)?, a.to_poly(d2)?))
+}
+
 fn same_equation(p: (&str, &str), q: (&str, &str)) -> Verdict {
     if proportional(p, q) {
         return Verdict::Valid;
@@ -225,8 +253,17 @@ fn same_equation(p: (&str, &str), q: (&str, &str)) -> Verdict {
         (Sols::Set(_), Sols::All) => Verdict::ValidWarning(Warn::GainedSolutions),
         (Sols::Set(s), Sols::Set(t)) => match (subset(&s, &t), subset(&t, &s)) {
             (true, true) => Verdict::Valid,
-            (false, true) => Verdict::ValidWarning(Warn::LostSolutions),
-            (true, false) => Verdict::ValidWarning(Warn::GainedSolutions),
+            // For polynomial equations, a change of solutions is legitimate only when the
+            // step divided (or multiplied) by an expression in x: (x−4)² = 0 → x² − 16 = 0
+            // gains −4 but is an algebra mistake, not a squaring.
+            (false, true) => match polys(p, q) {
+                Some((u, v)) if !divides_by_nonconstant(&u, &v) => Verdict::Invalid,
+                _ => Verdict::ValidWarning(Warn::LostSolutions),
+            },
+            (true, false) => match polys(p, q) {
+                Some((u, v)) if !divides_by_nonconstant(&v, &u) => Verdict::Invalid,
+                _ => Verdict::ValidWarning(Warn::GainedSolutions),
+            },
             (false, false) => Verdict::Invalid,
         },
     }
@@ -294,6 +331,8 @@ mod tests {
         assert_eq!(step("x=3", "x^2=9"), Verdict::ValidWarning(Warn::GainedSolutions));
         assert_eq!(step("x^2-5x+6=0", "(x-2)(x-3)=0"), Verdict::Valid);
         assert_eq!(step("x^2-5x+6=0", "(x+2)(x-3)=0"), Verdict::Invalid);
+        assert_eq!(step("(x-4)^2=0", "x^2-16=0"), Verdict::Invalid);
+        assert_eq!(step("(x+1)^2=x^2+5", "x^2+1=x^2+5"), Verdict::Invalid);
     }
 
     #[test]

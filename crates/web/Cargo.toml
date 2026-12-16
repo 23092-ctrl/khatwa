@@ -10,3 +10,5 @@ crate-type = ["cdylib", "rlib"]
 
 [dependencies]
 khatwa = { path = "../khatwa" }
+mathe = { path = "../mathe" }
+tutor = { path = "../tutor" }

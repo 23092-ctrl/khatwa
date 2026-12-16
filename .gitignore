@@ -4,3 +4,4 @@ data/
 __pycache__/
 .venv/
 *.pt
+web/model/*.mbai
